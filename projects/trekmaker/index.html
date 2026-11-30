@@ -3,90 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="TrekMate - discover trails, plan hikes and explore the outdoors." />
-  <title>TrekMate | Find Your Next Trail</title>
+  <title>TrekMate | Your Next Adventure Awaits</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="TrekMate home"><span class="brand-mark">▲</span> trek<span>mate</span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="nav-links" id="navLinks">
-      <a class="active" href="#explore">Explore</a>
-      <a href="#destinations">Destinations</a>
-      <a href="#how">How it works</a>
-    </nav>
-    <a class="nav-cta" href="#destinations">Start exploring <span>↗</span></a>
-  </header>
+  <main class="stage">
+    <div class="ambient"></div>
+    <section class="hero-shell">
+      <div class="hero-bg"></div>
+      <div class="overlay"></div>
 
-  <main>
-    <section class="hero" id="explore">
-      <div class="hero-shade"></div>
-      <div class="hero-content">
-        <div class="eyebrow"><span class="pulse"></span> YOUR NEXT ADVENTURE STARTS HERE</div>
-        <h1>Find your trail.<br><em>Feel alive.</em></h1>
-        <p class="hero-copy">Discover incredible places, plan smarter hikes, and make every step count with your outdoor companion.</p>
-        <a class="primary-btn" href="#destinations">Explore destinations <span>↗</span></a>
-        <div class="hero-proof"><div class="avatar-stack"><i>J</i><i>M</i><i>A</i><i>+</i></div><span><b>2,400+</b> explorers found their trail</span></div>
+      <header class="navbar">
+        <a class="logo" href="#"><span class="mountain-mark">⌁</span><span>Trek<span class="logo-light">Mate</span></span></a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+        <nav class="nav-links" id="navLinks">
+          <a class="active" href="#">Home</a>
+          <a href="#destinations">Destinations <span>⌄</span></a>
+          <a href="#experiences">Experiences <span>⌄</span></a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a class="plan-btn" href="#destinations">Plan Your Trip <span class="arrow">↗</span></a>
+      </header>
+
+      <div class="hero-copy">
+        <div class="kicker"><span>EXPLORE</span><i></i><span>HIKE</span><i></i><span>DISCOVER</span></div>
+        <h1>Your Next<br><span>Adventure</span> Awaits</h1>
+        <p>Discover breathtaking destinations, plan unforgettable<br class="desktop"> experiences, and create memories that last a lifetime.</p>
+        <a href="#destinations" class="explore-btn">Explore Destinations <span>→</span></a>
       </div>
-      <div class="hero-note"><span>⌖</span><div><b>Somewhere in the wild</b><small>Where will you go next?</small></div></div>
-      <div class="hero-index">01 <span></span> 03</div>
-    </section>
 
-    <section class="search-wrap" aria-label="Find a trek">
-      <form class="search-panel" id="searchForm">
-        <label class="search-field"><span class="field-icon">⌖</span><span><small>DESTINATION</small><input id="destinationInput" type="text" placeholder="Where do you want to go?" /></span></label>
-        <label class="search-field"><span class="field-icon">◷</span><span><small>DIFFICULTY</small><select id="difficultyInput"><option value="all">Any difficulty</option><option>Easy</option><option>Moderate</option><option>Hard</option></select></span></label>
-        <label class="search-field"><span class="field-icon">♧</span><span><small>ADVENTURE TYPE</small><select id="typeInput"><option value="all">All adventures</option><option>Mountain</option><option>Forest</option><option>Coastal</option></select></span></label>
-        <button class="search-btn" type="submit">Find my trek <span>→</span></button>
-      </form>
-    </section>
+      <div class="map-label label-mountain"><span class="pin"></span> Mountain Trails</div>
+      <div class="map-label label-lake">Crystal Clear Lakes <span class="pin"></span></div>
+      <div class="map-label label-camp">Cozy Campsites <span class="pin"></span></div>
 
-    <section class="section intro-section" id="how">
-      <div><div class="eyebrow dark-eyebrow">MADE FOR THE OUTDOORS</div><h2>Less scrolling.<br><span>More exploring.</span></h2></div>
-      <p class="intro-text">The best adventures don't happen on your screen. TrekMate helps you find the right trail and get out there with confidence.</p>
-    </section>
+      <aside class="featured-card" id="destinations">
+        <div class="feature-image">
+          <button class="round-action" id="saveFeature" aria-label="Save destination">♡</button>
+        </div>
+        <div class="feature-content">
+          <h2>Emerald Lake Trek</h2>
+          <div class="location">⌖ Banff National Park, Canada</div>
+          <p>Hike through alpine forests to reach the stunning emerald waters.</p>
+          <div class="dots"><button class="dot active" aria-label="Show destination 1"></button><button class="dot" aria-label="Show destination 2"></button><button class="dot" aria-label="Show destination 3"></button><button class="dot" aria-label="Show destination 4"></button></div>
+        </div>
+      </aside>
 
-    <section class="feature-strip">
-      <article><span class="feature-icon">⌖</span><div><b>Discover trails</b><p>Find routes worth the journey.</p></div></article>
-      <article><span class="feature-icon">☼</span><div><b>Plan with confidence</b><p>Know the distance and difficulty.</p></div></article>
-      <article><span class="feature-icon">♧</span><div><b>Explore responsibly</b><p>Respect nature, leave no trace.</p></div></article>
-    </section>
-
-    <section class="section destinations-section" id="destinations">
-      <div class="section-heading"><div><div class="eyebrow dark-eyebrow">PICK YOUR PATH</div><h2>Popular <span>destinations.</span></h2></div><a href="#destinations" class="text-link" id="showAll">View all trails ↗</a></div>
-      <div class="filter-row" id="filterRow">
-        <button class="filter-chip selected" data-filter="all">All trails</button>
-        <button class="filter-chip" data-filter="Easy">Easy</button>
-        <button class="filter-chip" data-filter="Moderate">Moderate</button>
-        <button class="filter-chip" data-filter="Hard">Hard</button>
+      <div class="stats-panel">
+        <div class="stat"><span class="stat-icon">♧</span><div><strong>300+</strong><small>Destinations</small></div></div>
+        <div class="stat"><span class="stat-icon">♙</span><div><strong>50K+</strong><small>Happy Travelers</small></div></div>
+        <div class="stat"><span class="stat-icon">★</span><div><strong>4.8</strong><small>Average Rating</small></div></div>
       </div>
-      <div class="destination-grid" id="destinationGrid">
-        <article class="destination-card" data-name="Kedarkantha" data-difficulty="Moderate" data-type="Mountain">
-          <div class="card-image image-one"><span class="card-tag">MOST LOVED</span><button class="save-btn" aria-label="Save Kedarkantha">♡</button></div>
-          <div class="card-body"><div class="card-location">⌖ UTTARAKHAND, INDIA</div><h3>Kedarkantha Trek</h3><p>A winter wonderland with unforgettable Himalayan views.</p><div class="card-meta"><span>↗ 20 km</span><span>◷ 4–5 days</span><span class="difficulty moderate">Moderate</span></div></div>
-        </article>
-        <article class="destination-card" data-name="Valley of Flowers" data-difficulty="Easy" data-type="Mountain">
-          <div class="card-image image-two"><span class="card-tag">SCENIC ESCAPE</span><button class="save-btn" aria-label="Save Valley of Flowers">♡</button></div>
-          <div class="card-body"><div class="card-location">⌖ CHAMOLI, INDIA</div><h3>Valley of Flowers</h3><p>Walk through a vibrant alpine meadow in bloom.</p><div class="card-meta"><span>↗ 17 km</span><span>◷ 3–4 days</span><span class="difficulty easy">Easy</span></div></div>
-        </article>
-        <article class="destination-card" data-name="Hampta Pass" data-difficulty="Hard" data-type="Mountain">
-          <div class="card-image image-three"><span class="card-tag">FOR THE BOLD</span><button class="save-btn" aria-label="Save Hampta Pass">♡</button></div>
-          <div class="card-body"><div class="card-location">⌖ HIMACHAL PRADESH, INDIA</div><h3>Hampta Pass</h3><p>Cross dramatic landscapes from lush valleys to stark peaks.</p><div class="card-meta"><span>↗ 26 km</span><span>◷ 5 days</span><span class="difficulty hard">Hard</span></div></div>
-        </article>
-      </div>
-      <p class="empty-state" id="emptyState" hidden>No trails match those filters. Try another search.</p>
-    </section>
 
-    <section class="weather-banner">
-      <div class="weather-icon">☀</div><div><small>YOUR ADVENTURE CHECKLIST</small><h2>Good plans make great adventures.</h2><p>Check the weather, pack the essentials, and always tell someone your route.</p></div><a href="#how">Plan smarter <span>↗</span></a>
+      <div class="scroll-cue"><span></span> SCROLL TO EXPLORE</div>
     </section>
   </main>
 
-  <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark">▲</span> trek<span>mate</span></a><p>Find your trail. Leave only footprints.</p><small>© 2026 TrekMate. Prototype concept.</small></footer>
+  <section class="below" id="experiences">
+    <p class="section-kicker">THE OUTDOORS IS CALLING</p>
+    <h2>Make room for <span>the extraordinary.</span></h2>
+    <p>Find your next trail, discover hidden places, and make every journey count.</p>
+    <div class="mini-cards">
+      <article><span>01 / DISCOVER</span><h3>Find your wild</h3><p>Explore handpicked trails and destinations for every kind of adventurer.</p></article>
+      <article><span>02 / PREPARE</span><h3>Plan with confidence</h3><p>Get the details you need before you lace up and head out.</p></article>
+      <article><span>03 / EXPERIENCE</span><h3>Make it memorable</h3><p>Collect moments, meet the outdoors, and leave only footprints.</p></article>
+    </div>
+  </section>
+  <footer id="contact"><a class="logo" href="#"><span class="mountain-mark">⌁</span><span>Trek<span class="logo-light">Mate</span></span></a><span id="about">Find your trail. Feel alive.</span><small>© 2026 TrekMate</small></footer>
   <script src="scripts/script.js"></script>
 </body>
 </html>
