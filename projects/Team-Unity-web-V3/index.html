@@ -450,7 +450,7 @@
             <div class="form-row">
               <label>
                 Phone
-                <input type="number" inputmode="numeric" maxlength="10" name="phone" placeholder="Your phone number">
+                <input type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" name="phone" placeholder="Your phone number" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
               </label>
               <label>
                 Category
