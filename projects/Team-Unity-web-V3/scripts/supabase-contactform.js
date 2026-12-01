@@ -69,21 +69,31 @@ if (contactForm && formMessage) {
 
       contactForm.reset();
 
+    
     } catch (error) {
-
-      console.error('Contact form error:', error);
-
-      formMessage.textContent =
-        'Sorry! Something went wrong. Please try again.';
-
-      formMessage.classList.add('error');
-
+    
+        console.error('SUPABASE ERROR DETAILS:', {
+            message: error?.message,
+            code: error?.code,
+            details: error?.details,
+            hint: error?.hint,
+            status: error?.status
+        });
+    
+        console.error('FULL ERROR:', error);
+    
+        formMessage.textContent =
+            'Sorry! Something went wrong. Please try again.';
+    
+        formMessage.classList.add('error');
+    
     } finally {
-
-      submitButton.disabled = false;
-      submitButton.textContent = originalText;
-
+    
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
+    
     }
+    
 
   });
 
