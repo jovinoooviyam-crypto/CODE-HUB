@@ -56,7 +56,7 @@ if (contactForm && formMessage) {
 
       // Save information in Supabase
       const { error } = await supabase
-        .from('contact_messages')
+        .from('contact_form')
         .insert([contactData]);
 
       if (error) {
@@ -71,7 +71,7 @@ if (contactForm && formMessage) {
 
     
     } catch (error) {
-    
+
         console.error('SUPABASE ERROR DETAILS:', {
             message: error?.message,
             code: error?.code,
@@ -79,21 +79,21 @@ if (contactForm && formMessage) {
             hint: error?.hint,
             status: error?.status
         });
-    
+
         console.error('FULL ERROR:', error);
-    
+
         formMessage.textContent =
             'Sorry! Something went wrong. Please try again.';
-    
+
         formMessage.classList.add('error');
-    
+
     } finally {
-    
+
         submitButton.disabled = false;
         submitButton.textContent = originalText;
-    
+
     }
-    
+
 
   });
 
