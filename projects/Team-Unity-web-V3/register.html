@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TEAM UNITY | Registration</title>
+
+    <!-- <link rel="stylesheet" href="styles/style.css"> -->
+    <link rel="stylesheet" href="styles/register.css">
+
+    <script src="scripts/register.js" defer></script>
+</head>
+
+<body>
+
+<main class="registration-container">
+
+    <header class="form-header">
+        <div class="brand-mark">
+            <div class="brand-logo">
+                <img src="src/UNITY_LOGO_512x512.png">
+            </div>
+            <div class="brand-text">
+                <small>TEAM</small>
+                <b>UNITY</b>
+            </div>
+        </div>
+        <p>Registration Portal</p>
+    </header>
+
+    <!-- PROGRESS -->
+    <div class="registration-progress hidden" id="registrationProgress">
+
+        <div class="progress-info">
+            <span id="progressLabel">Step 1 of 5</span>
+            <span id="progressPercentage">20%</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="progress-steps">
+            <span>Account</span>
+            <span>Personal</span>
+            <span>Profession</span>
+            <span>Experience</span>
+            <span>Interests</span>
+        </div>
+
+    </div>
+
+    <!-- STEP 1: ACCOUNT -->
+    <section id="step1" class="form-page">
+
+        <h2>Create Your Account</h2>
+
+        <p class="subtitle">
+            Start your journey with TEAM UNITY.
+            Create your login credentials to continue.
+        </p>
+
+        <form id="step1Form" novalidate>
+
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="password"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                    >Show</button>
+                </div>
+
+                <small>
+                    Minimum 6 characters, one uppercase letter,
+                    one number and one special character.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password *</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        placeholder="Confirm password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        data-toggle-password="confirmPassword"
+                        aria-label="Show confirm password"
+                        aria-pressed="false"
+                    >Show</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Register As *</label>
+
+                <select id="role" name="role" required>
+                    <option value="">Select your role</option>
+                    <option value="artist">Artist</option>
+                    <option value="trainer">Trainer</option>
+                    <option value="volunteer">Volunteer</option>
+                </select>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Continue →
+            </button>
+
+        </form>
+    </section>
+
+    <!-- STEP 2: PERSONAL -->
+    <section id="step2" class="form-page hidden">
+
+        <div class="page-navigation">
+            <button type="button" class="back-btn" data-back="1">← Back</button>
+            <span id="selectedRole2"></span>
+        </div>
+
+        <h2>Personal Information</h2>
+        <p class="subtitle">
+            Tell us about yourself and your contact details.
+        </p>
+
+        <form id="step2Form" novalidate>
+
+            <div id="personalFields"></div>
+
+            <div class="form-navigation">
+                <button type="button" class="back-btn" data-back="1">
+                    ← Previous
+                </button>
+                <button type="submit" class="primary-btn">
+                    Continue →
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- STEP 3: PROFESSION -->
+    <section id="step3" class="form-page hidden">
+
+        <div class="page-navigation">
+            <button type="button" class="back-btn" data-back="2">← Back</button>
+            <span id="selectedRole3"></span>
+        </div>
+
+        <h2>Education & Profession</h2>
+        <p class="subtitle">
+            Share your educational background and current professional status.
+        </p>
+
+        <form id="step3Form" novalidate>
+
+            <div id="professionFields"></div>
+
+            <div class="form-navigation">
+                <button type="button" class="back-btn" data-back="2">
+                    ← Previous
+                </button>
+                <button type="submit" class="primary-btn">
+                    Continue →
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- STEP 4: EXPERIENCE -->
+    <section id="step4" class="form-page hidden">
+
+        <div class="page-navigation">
+            <button type="button" class="back-btn" data-back="3">← Back</button>
+            <span id="selectedRole4"></span>
+        </div>
+
+        <h2>Skills & Experience</h2>
+        <p class="subtitle">
+            Tell us about your experience, skills and previous organisations.
+        </p>
+
+        <form id="step4Form" novalidate>
+
+            <div id="experienceFields"></div>
+
+            <div class="form-navigation">
+                <button type="button" class="back-btn" data-back="3">
+                    ← Previous
+                </button>
+                <button type="submit" class="primary-btn">
+                    Continue →
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- STEP 5: INTERESTS -->
+    <section id="step5" class="form-page hidden">
+
+        <div class="page-navigation">
+            <button type="button" class="back-btn" data-back="4">← Back</button>
+            <span id="selectedRole5"></span>
+        </div>
+
+        <h2>Interests & Declaration</h2>
+        <p class="subtitle">
+            Complete your preferences and review your declaration.
+        </p>
+
+        <form id="step5Form" novalidate>
+
+            <div id="interestFields"></div>
+
+            <div class="declaration-group">
+                <input
+                    type="checkbox"
+                    id="declaration"
+                    name="declaration"
+                    required
+                >
+
+                <label for="declaration">
+                    I hereby declare that the information provided above
+                    is true and accurate to the best of my knowledge.
+                    I agree to the TEAM UNITY registration terms and conditions.
+                </label>
+            </div>
+
+            <div class="form-navigation">
+                <button type="button" class="back-btn" data-back="4">
+                    ← Previous
+                </button>
+                <button type="submit" class="primary-btn">
+                    Submit Registration ✓
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- SUCCESS -->
+    <section id="successPage" class="form-page hidden">
+
+        <div class="success-content">
+
+            <div class="success-icon">✓</div>
+
+            <h2>Registration Submitted!</h2>
+
+            <p>
+                Thank you for joining TEAM UNITY.
+                Your registration has been received.
+            </p>
+
+            <p id="successMessage"></p>
+
+            <a href="login.html" class="back-login">
+                ← Back to Login
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
