@@ -1,306 +1,547 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration</title>
 
-    <title>TEAM UNITY | Registration</title>
-
-    <!-- <link rel="stylesheet" href="styles/style.css"> -->
     <link rel="stylesheet" href="styles/register.css">
-
-    <script src="scripts/register.js" defer></script>
 </head>
-
 <body>
-
-<main class="registration-container">
-
-    <header class="form-header">
-        <div class="brand-mark">
-            <div class="brand-logo">
-                <img src="src/UNITY_LOGO_512x512.png">
-            </div>
-            <div class="brand-text">
-                <small>TEAM</small>
-                <b>UNITY</b>
-            </div>
-        </div>
-        <p>Registration Portal</p>
-    </header>
-
-    <!-- PROGRESS -->
-    <div class="registration-progress hidden" id="registrationProgress">
-
-        <div class="progress-info">
-            <span id="progressLabel">Step 1 of 5</span>
-            <span id="progressPercentage">20%</span>
+    <section class="registration-section" id="accountSection">
+        <div class="section-heading">
+            <span class="section-number">01</span>
+            <h2>Account Registration</h2>
+            <p>
+                Create your account and tell us how
+                you would like to be part of TEAM UNITY.
+            </p>
         </div>
 
-        <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
+        <!-- ================= -->
+        <!-- LOGIN CREDENTIALS -->
+        <!-- ================= -->
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
         </div>
 
-        <div class="progress-steps">
-            <span>Account</span>
-            <span>Personal</span>
-            <span>Profession</span>
-            <span>Experience</span>
-            <span>Interests</span>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password">
         </div>
 
-    </div>
+        <div class="form-group">
+            <label for="confirmPassword">
+                Reconfirm Password
+            </label>
+            <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter your password" required autocomplete="new-password">
+        </div>
 
-    <!-- STEP 1: ACCOUNT -->
-    <section id="step1" class="form-page">
+        <!-- REGISTRATION TYPE -->
 
-        <h2>Create Your Account</h2>
-
-        <p class="subtitle">
-            Start your journey with TEAM UNITY.
-            Create your login credentials to continue.
-        </p>
-
-        <form id="step1Form" novalidate>
-
-            <div class="form-group">
-                <label for="username">Username *</label>
-                <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    placeholder="Enter username"
-                    autocomplete="username"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password *</label>
-
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Create password"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        data-toggle-password="password"
-                        aria-label="Show password"
-                        aria-pressed="false"
-                    >Show</button>
-                </div>
-
-                <small>
-                    Minimum 6 characters, one uppercase letter,
-                    one number and one special character.
-                </small>
-            </div>
-
-            <div class="form-group">
-                <label for="confirmPassword">Confirm Password *</label>
-
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        placeholder="Confirm password"
-                        autocomplete="new-password"
-                        required
-                    >
-
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        data-toggle-password="confirmPassword"
-                        aria-label="Show confirm password"
-                        aria-pressed="false"
-                    >Show</button>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="role">Register As *</label>
-
-                <select id="role" name="role" required>
-                    <option value="">Select your role</option>
-                    <option value="artist">Artist</option>
-                    <option value="trainer">Trainer</option>
-                    <option value="volunteer">Volunteer</option>
-                </select>
-            </div>
-
-            <button type="submit" class="primary-btn">
-                Continue →
-            </button>
-
-        </form>
+        <div class="form-group registration-type-group">
+            <label for="registrationType">
+                Registration Type
+            </label>
+            <select id="registrationType" name="registration_type" required>
+                <option value="" disabled selected>
+                    Select your registration type
+                </option>
+                <option value="artist">Artist - Interested in learning folk artsand continuing with our team</option>
+                <option value="trainer">Trainer - Experienced in folk arts andinterested in training our team</option>
+                <option value="volunteer">Volunteer - Interested in joining our team and supporting its activities</option>
+                <option value="others">Others - Interested in participating only in particular events
+                </option>
+            </select>
+        </div>
+        <button type="button" id="accountNext">
+            Continue
+        </button>
     </section>
 
-    <!-- STEP 2: PERSONAL -->
-    <section id="step2" class="form-page hidden">
+    <!-- ================ -->
+    <!-- PERSONAL DETAILS -->
+    <!-- ================ -->
 
-        <div class="page-navigation">
-            <button type="button" class="back-btn" data-back="1">← Back</button>
-            <span id="selectedRole2"></span>
+    <section class="registration-section personal-details-form"
+             id="personalDetailsSection">
+
+        <!-- SECTION HEADING -->
+
+        <div class="section-heading">
+            <span class="section-number">02</span>
+            <h2>Personal Details</h2>
+            <p>
+                Please provide your personal information
+                to complete your registration.
+            </p>
         </div>
 
-        <h2>Personal Information</h2>
-        <p class="subtitle">
-            Tell us about yourself and your contact details.
-        </p>
+        <!-- FULL NAME -->
 
-        <form id="step2Form" novalidate>
-
-            <div id="personalFields"></div>
-
-            <div class="form-navigation">
-                <button type="button" class="back-btn" data-back="1">
-                    ← Previous
-                </button>
-                <button type="submit" class="primary-btn">
-                    Continue →
-                </button>
-            </div>
-
-        </form>
-    </section>
-
-    <!-- STEP 3: PROFESSION -->
-    <section id="step3" class="form-page hidden">
-
-        <div class="page-navigation">
-            <button type="button" class="back-btn" data-back="2">← Back</button>
-            <span id="selectedRole3"></span>
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="full_name" placeholder="Enter your full name" autocomplete="name" required>
         </div>
 
-        <h2>Education & Profession</h2>
-        <p class="subtitle">
-            Share your educational background and current professional status.
-        </p>
+        <!-- EMAIL -->
 
-        <form id="step3Form" novalidate>
-
-            <div id="professionFields"></div>
-
-            <div class="form-navigation">
-                <button type="button" class="back-btn" data-back="2">
-                    ← Previous
-                </button>
-                <button type="submit" class="primary-btn">
-                    Continue →
-                </button>
-            </div>
-
-        </form>
-    </section>
-
-    <!-- STEP 4: EXPERIENCE -->
-    <section id="step4" class="form-page hidden">
-
-        <div class="page-navigation">
-            <button type="button" class="back-btn" data-back="3">← Back</button>
-            <span id="selectedRole4"></span>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email address" autocomplete="email" required>
         </div>
 
-        <h2>Skills & Experience</h2>
-        <p class="subtitle">
-            Tell us about your experience, skills and previous organisations.
-        </p>
+        <!-- DATE OF BIRTH -->
 
-        <form id="step4Form" novalidate>
-
-            <div id="experienceFields"></div>
-
-            <div class="form-navigation">
-                <button type="button" class="back-btn" data-back="3">
-                    ← Previous
-                </button>
-                <button type="submit" class="primary-btn">
-                    Continue →
-                </button>
-            </div>
-
-        </form>
-    </section>
-
-    <!-- STEP 5: INTERESTS -->
-    <section id="step5" class="form-page hidden">
-
-        <div class="page-navigation">
-            <button type="button" class="back-btn" data-back="4">← Back</button>
-            <span id="selectedRole5"></span>
+        <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="date_of_birth" required>
         </div>
 
-        <h2>Interests & Declaration</h2>
-        <p class="subtitle">
-            Complete your preferences and review your declaration.
-        </p>
+        <!-- BLOOD GROUP -->
 
-        <form id="step5Form" novalidate>
+        <div class="form-group">
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" name="blood_group" required>
+                <option value="" disabled selected>
+                    Select your blood group
+                </option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
 
-            <div id="interestFields"></div>
+        <!-- CONTACT NUMBER -->
 
-            <div class="declaration-group">
-                <input
-                    type="checkbox"
-                    id="declaration"
-                    name="declaration"
-                    required
-                >
+        <div class="form-group">
+            <label for="contactNumber">Contact Number</label>
+            <input type="tel" id="contactNumber" name="contact_number" placeholder="Enter 10-digit contact number" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Enter exactly 10 digits" required>
+        </div>
 
-                <label for="declaration">
-                    I hereby declare that the information provided above
-                    is true and accurate to the best of my knowledge.
-                    I agree to the TEAM UNITY registration terms and conditions.
+        <!-- WHATSAPP NUMBER -->
+
+        <div class="form-group">
+            <label for="whatsappNumber">WhatsApp Number</label>
+            <div class="checkbox-group">
+                <input type="checkbox" id="sameWhatsapp" name="same_whatsapp" value="yes">
+                <label for="sameWhatsapp">
+                    Same as contact number
                 </label>
             </div>
-
-            <div class="form-navigation">
-                <button type="button" class="back-btn" data-back="4">
-                    ← Previous
-                </button>
-                <button type="submit" class="primary-btn">
-                    Submit Registration ✓
-                </button>
-            </div>
-
-        </form>
-    </section>
-
-    <!-- SUCCESS -->
-    <section id="successPage" class="form-page hidden">
-
-        <div class="success-content">
-
-            <div class="success-icon">✓</div>
-
-            <h2>Registration Submitted!</h2>
-
-            <p>
-                Thank you for joining TEAM UNITY.
-                Your registration has been received.
-            </p>
-
-            <p id="successMessage"></p>
-
-            <a href="login.html" class="back-login">
-                ← Back to Login
-            </a>
-
+            <input type="tel" id="whatsappNumber" name="whatsapp_number" placeholder="Enter WhatsApp number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits" required>
         </div>
 
+        <!-- EMERGENCY NUMBER -->
+
+        <div class="form-group">
+            <label for="emergencyNumber">
+                Emergency Contact Number
+            </label>
+            <input type="tel" id="emergencyNumber" name="emergency_number" placeholder="Enter emergency contact number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" title="Enter exactly 10 digits" required>
+        </div>
+
+        <!-- GENDER -->
+
+        <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+                <option value="" disabled selected>
+                    Select your gender
+                </option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Transgender">Transgender</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+        </div>
+
+        <!-- ADDRESS -->
+
+        <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="4" placeholder="Enter your complete address" required></textarea>
+        </div>
+
+        <!-- CURRENT PROFESSION -->
+
+        <div class="form-group">
+            <label for="profession">Current Profession</label>
+            <select id="profession" name="profession" required>
+                <option value="" disabled selected>
+                    Select your current profession
+                </option>
+                <option value="School">School</option>
+                <option value="College">College</option>
+                <option value="Work">Work</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
+
+        <!-- OTHERS CONDITION -->
+
+        <div class="form-group profession-conditional profession-others">
+            <label for="otherProfession">
+                Mention Your Profession
+            </label>
+            <input type="text" id="otherProfession" name="other_profession" placeholder="Enter your profession">
+        </div>
+
+        <!-- SCHOOL CONDITION -->
+
+        <div class="form-group profession-conditional profession-school">
+            <label for="schoolName">
+                School Name
+            </label>
+            <input type="text" id="schoolName" name="school_name" placeholder="Enter your school name">
+            <label for="schoolYear">
+                Year of Studying
+            </label>
+            <input type="text" id="schoolYear" name="school_year" placeholder="Enter your current class / year">
+        </div>
+
+        <!-- COLLEGE CONDITION -->
+
+        <div class="form-group profession-conditional profession-college">
+            <label for="collegeName">
+                College Name
+            </label>
+            <input type="text" id="collegeName" name="college_name" placeholder="Enter your college name">
+            <label for="collegeYear">
+                Year of Studying
+            </label>
+            <select id="collegeYear" name="college_year">
+                <option value="" disabled selected>
+                    Select your year
+                </option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="5th Year">5th Year</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <!-- WORK CONDITION -->
+
+        <div class="form-group profession-conditional profession-work">
+            <label for="workRole">
+                Current Work Role
+            </label>
+            <input type="text" id="workRole" name="work_role" placeholder="Enter your current job role">
+        </div>
+        
+        <div class="form-navigation">
+            <button type="button" class="previous-btn" data-prev>
+                Previous
+            </button>
+            <button type="button" id="personalNext">
+                Continue
+            </button>
+        </div>
     </section>
 
-</main>
+    <!-- ====================== -->
+    <!-- ARTFORM AND EXPERIENCE -->
+    <!-- ====================== -->
+    
+    <section class="registration-section art-details-section" id="artDetailsSection">
+    
+        <!-- SECTION HEADING -->
+    
+        <div class="section-heading">
+            <span class="section-number">03</span>
+            <h2>Art Form & Experience</h2>
+            <p>
+                Tell us about your artistic interests,
+                experience and areas of specialisation.
+            </p>
+        </div>
+    
+        <!-- ART FORM MULTIPLE SELECTION -->
+        <div class="form-group">
+            <label>Art Form</label>
+            <div class="art-form-options">
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Folk Dance">
+                    <span>Folk Dance</span>
+                </label>
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Folk Music">
+                    <span>Folk Music</span>
+                </label>
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Folk Theatre">
+                    <span>Folk Theatre</span>
+                </label>
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Traditional Instruments">
+                    <span>Traditional Instruments</span>
+                </label>
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Traditional Arts">
+                    <span>Traditional Arts</span>
+                </label>
+                <label class="art-option">
+                    <input type="checkbox" name="art_form[]" value="Others">
+                    <span>Others</span>
+                </label>
+            </div>
+        </div>
 
+        <!-- ARTIST: INTERESTED ART FORMS -->
+    
+        <div class="form-group artist-art-form">    
+            <label for="interestedArtForm">
+                Which folk art forms are you interested in learning?
+            </label>
+            <textarea id="interestedArtForm" name="interested_art_form" rows="3" placeholder="Mention the folk art forms you wish to learn"
+            ></textarea>
+        </div>
+    
+        <!-- TRAINER: KNOWN ART FORMS -->
+    
+        <div class="form-group trainer-art-form">
+            <label for="knownArtForms">
+                Which folk art forms do you know and are able to teach?
+            </label>
+            <textarea id="knownArtForms" name="known_art_forms" rows="3" placeholder="Mention the folk art forms you can teach"
+            ></textarea>
+        </div>
+    
+        <!-- PRIOR EXPERIENCE -->
+    
+        <div class="form-group">
+            <label for="priorExperience">
+                Do you have any prior experience in folk arts?
+            </label>
+            <select id="priorExperience" name="prior_experience" required>
+                <option value="" disabled selected>
+                    Select your answer
+                </option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+    
+        <!-- EXPERIENCE DESCRIPTION -->
+    
+        <div class="form-group experience-conditional">
+            <label for="experienceDetails">
+                Describe Your Prior Experience
+            </label>
+            <textarea id="experienceDetails" name="experience_details" rows="4" placeholder="Describe your experience, performances, training or achievements"></textarea>
+        </div>
+    
+        <!-- AREA OF SPECIALISATION -->
+    
+        <div class="form-group">
+            <label for="specialisation">
+                Area of Specialisation
+            </label>
+            <textarea id="specialisation" name="specialisation" rows="3" placeholder="Mention your area of specialisation"
+            ></textarea>
+        </div>
+    
+        <!-- PREVIOUS ORGANISATION -->
+
+        <div class="form-group">
+            <label for="previousOrganization">
+                Have you previously been associated with
+                any organisation or cultural group?
+            </label>
+            <select id="previousOrganization" name="previous_organization" required>
+                <option value="" disabled selected>
+                    Select your answer
+                </option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+    
+        <!-- ORGANISATION DETAILS -->
+    
+        <div class="form-group organization-conditional">
+            <label for="organizationName">
+                Previous Organisation Name
+            </label>
+            <input type="text" id="organizationName" name="organization_name" placeholder="Enter the organisation name">
+        </div>
+
+        <div class="form-navigation">
+            <button type="button" class="previous-btn" data-prev>
+                Previous
+            </button>
+            <button type="button" id="artDetailsNext">
+                Continue
+            </button>
+        </div>
+    </section>
+
+    <!-- ================= -->
+    <!-- ADITIONAL DETAILS -->
+    <!-- ================= -->
+
+    <section class="registration-section other-details-section" id="otherDetailsSection">
+
+        <!-- SECTION HEADING -->
+
+        <div class="section-heading">
+            <span class="section-number">04</span>
+            <h2>Additional Information</h2>
+            <p>
+                Share any additional skills, work or
+                information that helps us know you better.
+            </p>
+        </div>
+
+        <!-- OTHER SKILLS -->
+
+        <div class="form-group">
+            <label for="otherSkills">
+                Other Skills
+            </label>
+            <textarea id="otherSkills" name="other_skills" rows="4" placeholder="Mention any other skills or talents you possess"
+            ></textarea>
+        </div>
+
+        <!-- PORTFOLIO / SOCIAL MEDIA LINK -->
+
+        <div class="form-group">
+            <label for="portfolioLink">
+                Portfolio / Social Media Link
+            </label>
+            <input type="url" id="portfolioLink" name="portfolio_link" placeholder="https://example.com">
+            <small class="form-description">
+                Share your portfolio, Instagram, YouTube,
+                or any other relevant profile.
+            </small>
+        </div>
+
+        <!-- ADDITIONAL INFORMATION -->
+
+        <div class="form-group">
+            <label for="additionalInformation">
+                Additional Information
+            </label>
+            <textarea id="additionalInformation" name="additional_information" rows="5" placeholder="Is there anything else you would like us to know?"></textarea>
+        </div>
+
+        <div class="form-navigation">
+            <button type="button" class="previous-btn" data-prev>
+                Previous
+            </button>
+            <button type="button" id="otherDetailsNext">
+                Continue
+            </button>
+        </div>
+    </section>
+
+    <!-- ============================ -->
+    <!-- AVAILABILITY AND DECLARATION -->
+    <!-- ============================ -->
+
+    <section class="registration-section availability-section" id="availabilitySection">
+
+        <!-- SECTION HEADING -->
+
+        <div class="section-heading">
+            <span class="section-number">05</span>
+            <h2>Availability & Declaration</h2>
+            <p>
+                Tell us about your availability and
+                willingness to participate in TEAM UNITY activities.
+            </p>
+        </div>
+
+        <!-- AVAILABILITY -->
+
+        <div class="form-group">
+            <label for="availability">
+                Availability
+            </label>
+            <select id="availability" name="availability" required>
+                <option value="" disabled selected>
+                    Select your availability
+                </option>
+                <option value="Weekdays">Weekdays</option>
+                <option value="Weekends">Weekends</option>
+                <option value="Both">Both Weekdays and Weekends</option>
+            </select>
+        </div>
+
+        <!-- OUTREACH EVENTS -->
+
+        <div class="form-group">
+            <label for="outreachAvailability">
+                Are you available for outreach events?
+            </label>
+            <select id="outreachAvailability" name="outreach_availability" required>
+                <option value="" disabled selected>Select your answer</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+
+        <!-- PREVIOUS EVENTS -->
+
+        <div class="form-group">
+            <label for="previousEvents">
+                Have you participated in any events previously?
+            </label>
+            <select id="previousEvents" name="previous_events" required>
+                <option value="" disabled selected>
+                    Select your answer
+                </option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+
+        <!-- PREVIOUS EVENT DETAILS -->
+
+        <div class="form-group previous-events-conditional">
+            <label for="previousEventDetails">
+                Mention Your Previous Events
+            </label>
+            <textarea id="previousEventDetails" name="previous_event_details" rows="4" placeholder="Mention the events you have participated in"></textarea>
+        </div>
+
+        <!-- DECLARATION -->
+
+        <div class="declaration-section">
+            <h3>Declaration</h3>
+
+            <p> I hereby declare that the information provided in this registration form is true and accurate to the best of my knowledge.</p>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="declaration" name="declaration" value="accepted" required>
+                <label for="declaration">
+                    I agree to the above declaration and TEAM UNITY guidelines.
+                </label>
+            </div>
+        </div>
+
+        <div class="form-navigation">
+            <button type="button" class="previous-btn" data-prev>
+                Previous
+            </button>
+            <button type="submit" id="submitRegistration">
+                Submit Registration
+            </button>
+        </div>
+    </section>
+        
+
+    <script src="scripts/register.js"></script>
 </body>
 </html>
