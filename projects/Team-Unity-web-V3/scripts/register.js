@@ -1,24 +1,22 @@
 
 /* =========================================================
-   TEAM UNITY - REGISTRATION
-   MULTI-STEP NAVIGATION + COMPLETE VALIDATION
+   TEAM UNITY - REGISTRATION FORM
+   COMPLETE MULTI-STEP NAVIGATION + VALIDATION
 ========================================================= */
 
 /* =========================================================
    01. ELEMENT REFERENCES
 ========================================================= */
 
-const sections = document.querySelectorAll(".registration-section");
+const sections = [...document.querySelectorAll(".registration-section")];
 const accountSection = document.getElementById("accountSection");
-const personalSection = document.getElementById("personalDetailsSection");
-const artSection = document.getElementById("artDetailsSection");
-const otherSection = document.getElementById("otherDetailsSection");
-const availabilitySection = document.getElementById("availabilitySection");
-const successSection = document.getElementById("registrationSuccess");
-
 const registrationType = document.getElementById("registrationType");
 const password = document.getElementById("password");
 const confirmPassword = document.getElementById("confirmPassword");
+const passwordConditionsBox = document.getElementById("passwordConditions");
+const passwordMatch = document.getElementById("passwordMatch");
+const successSection = document.getElementById("registrationSuccess");
+const submitButton = document.getElementById("submitRegistration");
 
 let currentStep = 0;
 
@@ -39,10 +37,10 @@ function closeRegistrationTypeMenu() {
 }
 
 registrationTypeButton.addEventListener("click", () => {
-    const isOpening = registrationTypeMenu.hidden;
-    registrationTypeMenu.hidden = !isOpening;
-    registrationTypeDropdown.classList.toggle("open", isOpening);
-    registrationTypeButton.setAttribute("aria-expanded", String(isOpening));
+    const opening = registrationTypeMenu.hidden;
+    registrationTypeMenu.hidden = !opening;
+    registrationTypeDropdown.classList.toggle("open", opening);
+    registrationTypeButton.setAttribute("aria-expanded", String(opening));
 });
 
 registrationTypeMenu.querySelectorAll(".custom-select-option").forEach(option => {
@@ -65,10 +63,7 @@ registrationTypeMenu.querySelectorAll(".custom-select-option").forEach(option =>
         });
 
         closeRegistrationTypeMenu();
-
-        registrationType.dispatchEvent(
-            new Event("change", { bubbles: true })
-        );
+        registrationType.dispatchEvent(new Event("change", { bubbles: true }));
     });
 });
 
@@ -96,7 +91,6 @@ function showStep(step) {
     });
 
     currentStep = step;
-
     closeRegistrationTypeMenu();
 
     window.scrollTo({
@@ -120,7 +114,7 @@ function previousStep() {
 }
 
 /* =========================================================
-   04. NAVIGATION BUTTONS
+   04. NAVIGATION BUTTON EVENTS
 ========================================================= */
 
 document.getElementById("accountNext").addEventListener("click", nextStep);
@@ -133,7 +127,26 @@ document.querySelectorAll("[data-prev]").forEach(button => {
 });
 
 /* =========================================================
-   05. FIELD VALIDATION
+   05. CONDITIONAL FIELD DETECTION
+========================================================= */
+
+const conditionalSelectors = [
+    ".profession-conditional",
+    ".artist-art-form",
+    ".trainer-art-form",
+    ".experience-conditional",
+    ".organization-conditional",
+    ".previous-events-conditional"
+];
+
+function isConditionalFieldHidden(field) {
+    const parent = field.closest(conditionalSelectors.join(","));
+
+    return parent && getComputedStyle(parent).display === "none";
+}
+
+/* =========================================================
+   06. FIELD VALIDATION
 ========================================================= */
 
 function validateFields(section) {
@@ -141,15 +154,9 @@ function validateFields(section) {
 
     for (const field of fields) {
         if (field.disabled) continue;
-
         if (field.type === "hidden") continue;
-
         if (field.id === "registrationType") continue;
-
-        if (field.closest(".profession-conditional, .artist-art-form, .trainer-art-form, .experience-conditional, .organization-conditional, .previous-events-conditional")) {
-            const parent = field.closest(".profession-conditional, .artist-art-form, .trainer-art-form, .experience-conditional, .organization-conditional, .previous-events-conditional");
-            if (parent.style.display === "none") continue;
-        }
+        if (isConditionalFieldHidden(field)) continue;
 
         if (!field.checkValidity()) {
             field.reportValidity();
@@ -162,24 +169,22 @@ function validateFields(section) {
 }
 
 /* =========================================================
-   06. CURRENT STEP VALIDATION
+   07. CURRENT STEP VALIDATION
 ========================================================= */
 
 function validateCurrentStep() {
-    const currentSection = sections[currentStep];
+    const section = sections[currentStep];
 
-    if (currentSection === accountSection) {
+    if (section === accountSection) {
         return validateAccount();
     }
 
-    return validateFields(currentSection);
+    return validateFields(section);
 }
 
 /* =========================================================
-   07. PASSWORD CONDITIONS
+   08. PASSWORD CONDITIONS
 ========================================================= */
-
-const passwordConditionsBox = document.getElementById("passwordConditions");
 
 const passwordRules = {
     length: /.{8,}/,
@@ -194,7 +199,7 @@ function validatePassword() {
 
     passwordConditionsBox.hidden = value.length === 0;
 
-    let passwordValid = true;
+    let validPassword = true;
 
     Object.entries(passwordRules).forEach(([id, regex]) => {
         const element = document.getElementById(id);
@@ -202,33 +207,36 @@ function validatePassword() {
 
         element.classList.toggle("valid", valid);
         element.classList.toggle("invalid", !valid);
-
         element.style.display = valid ? "none" : "block";
 
-        if (!valid) passwordValid = false;
+        if (!valid) validPassword = false;
     });
 
     checkPasswordMatch();
 
-    return passwordValid;
+    return validPassword;
 }
 
-function checkPasswordMatch() {
-    const matchElement = document.getElementById("passwordMatch");
+/* =========================================================
+   09. CONFIRM PASSWORD VALIDATION
+========================================================= */
 
+function checkPasswordMatch() {
     if (!confirmPassword.value) {
-        matchElement.textContent = "";
-        matchElement.className = "password-match";
+        passwordMatch.textContent = "";
+        passwordMatch.className = "password-match";
         confirmPassword.setCustomValidity("");
         return false;
     }
 
     const matched = password.value === confirmPassword.value;
 
-    matchElement.textContent = matched ? "Passwords match" : "Passwords do not match";
+    passwordMatch.textContent = matched
+        ? "Passwords match"
+        : "Passwords do not match";
 
-    matchElement.classList.toggle("valid", matched);
-    matchElement.classList.toggle("invalid", !matched);
+    passwordMatch.classList.toggle("valid", matched);
+    passwordMatch.classList.toggle("invalid", !matched);
 
     confirmPassword.setCustomValidity(
         matched ? "" : "Passwords do not match."
@@ -241,12 +249,10 @@ password.addEventListener("input", validatePassword);
 confirmPassword.addEventListener("input", checkPasswordMatch);
 
 /* =========================================================
-   08. ACCOUNT VALIDATION
+   10. ACCOUNT VALIDATION
 ========================================================= */
 
 function validateAccount() {
-    const passwordValid = validatePassword();
-
     if (!registrationType.value) {
         registrationTypeDropdown.classList.add("invalid");
         registrationTypeButton.classList.add("invalid");
@@ -261,13 +267,12 @@ function validateAccount() {
 
     if (!validateFields(accountSection)) return false;
 
-    if (!passwordValid) {
+    if (!validatePassword()) {
         password.focus();
         return false;
     }
 
-    if (password.value !== confirmPassword.value) {
-        confirmPassword.setCustomValidity("Passwords do not match.");
+    if (!checkPasswordMatch()) {
         confirmPassword.reportValidity();
         confirmPassword.focus();
         return false;
@@ -277,30 +282,32 @@ function validateAccount() {
 }
 
 /* =========================================================
-   09. CONDITIONAL REGISTRATION TYPE FIELDS
+   11. ARTIST AND TRAINER CONDITIONAL FIELDS
 ========================================================= */
+
+const artistFields = document.querySelectorAll(".artist-art-form");
+const trainerFields = document.querySelectorAll(".trainer-art-form");
 
 function updateArtFormFields() {
     const selectedType = registrationType.value;
 
-    const artistFields = document.querySelectorAll(".artist-art-form");
-    const trainerFields = document.querySelectorAll(".trainer-art-form");
-
     artistFields.forEach(field => {
-        field.style.display = selectedType === "artist" ? "flex" : "none";
+        const show = selectedType === "artist";
+        field.style.display = show ? "flex" : "none";
 
-        if (selectedType !== "artist") {
-            field.querySelectorAll("textarea, input").forEach(input => {
+        if (!show) {
+            field.querySelectorAll("input, textarea").forEach(input => {
                 input.value = "";
             });
         }
     });
 
     trainerFields.forEach(field => {
-        field.style.display = selectedType === "trainer" ? "flex" : "none";
+        const show = selectedType === "trainer";
+        field.style.display = show ? "flex" : "none";
 
-        if (selectedType !== "trainer") {
-            field.querySelectorAll("textarea, input").forEach(input => {
+        if (!show) {
+            field.querySelectorAll("input, textarea").forEach(input => {
                 input.value = "";
             });
         }
@@ -310,7 +317,7 @@ function updateArtFormFields() {
 registrationType.addEventListener("change", updateArtFormFields);
 
 /* =========================================================
-   10. CONDITIONAL PROFESSION FIELDS
+   12. PROFESSION CONDITIONAL FIELDS
 ========================================================= */
 
 const profession = document.getElementById("profession");
@@ -325,6 +332,7 @@ const professionConditions = {
 function updateProfessionFields() {
     Object.values(professionConditions).forEach(selector => {
         const field = document.querySelector(selector);
+
         field.style.display = "none";
 
         field.querySelectorAll("input, select, textarea").forEach(input => {
@@ -332,17 +340,17 @@ function updateProfessionFields() {
         });
     });
 
-    const selected = professionConditions[profession.value];
+    const selectedField = professionConditions[profession.value];
 
-    if (selected) {
-        document.querySelector(selected).style.display = "flex";
+    if (selectedField) {
+        document.querySelector(selectedField).style.display = "flex";
     }
 }
 
 profession.addEventListener("change", updateProfessionFields);
 
 /* =========================================================
-   11. CONDITIONAL PRIOR EXPERIENCE
+   13. PRIOR EXPERIENCE CONDITIONAL FIELD
 ========================================================= */
 
 const priorExperience = document.getElementById("priorExperience");
@@ -361,7 +369,7 @@ function updateExperienceFields() {
 priorExperience.addEventListener("change", updateExperienceFields);
 
 /* =========================================================
-   12. CONDITIONAL PREVIOUS ORGANISATION
+   14. PREVIOUS ORGANISATION CONDITIONAL FIELD
 ========================================================= */
 
 const previousOrganization = document.getElementById("previousOrganization");
@@ -380,7 +388,7 @@ function updateOrganizationFields() {
 previousOrganization.addEventListener("change", updateOrganizationFields);
 
 /* =========================================================
-   13. CONDITIONAL PREVIOUS EVENTS
+   15. PREVIOUS EVENTS CONDITIONAL FIELD
 ========================================================= */
 
 const previousEvents = document.getElementById("previousEvents");
@@ -399,14 +407,14 @@ function updatePreviousEventsFields() {
 previousEvents.addEventListener("change", updatePreviousEventsFields);
 
 /* =========================================================
-   14. WHATSAPP SAME AS CONTACT
+   16. WHATSAPP SAME AS CONTACT NUMBER
 ========================================================= */
 
 const sameWhatsapp = document.getElementById("sameWhatsapp");
 const contactNumber = document.getElementById("contactNumber");
 const whatsappNumber = document.getElementById("whatsappNumber");
 
-sameWhatsapp.addEventListener("change", () => {
+function updateWhatsappNumber() {
     if (sameWhatsapp.checked) {
         whatsappNumber.value = contactNumber.value;
         whatsappNumber.readOnly = true;
@@ -414,7 +422,9 @@ sameWhatsapp.addEventListener("change", () => {
         whatsappNumber.readOnly = false;
         whatsappNumber.value = "";
     }
-});
+}
+
+sameWhatsapp.addEventListener("change", updateWhatsappNumber);
 
 contactNumber.addEventListener("input", () => {
     if (sameWhatsapp.checked) {
@@ -423,15 +433,22 @@ contactNumber.addEventListener("input", () => {
 });
 
 /* =========================================================
-   15. DATE OF BIRTH VALIDATION
+   17. DATE OF BIRTH
 ========================================================= */
 
 const dob = document.getElementById("dob");
 
-dob.max = new Date().toISOString().split("T")[0];
+const today = new Date();
+const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+].join("-");
+
+dob.max = localDate;
 
 /* =========================================================
-   16. DECLARATION VALIDATION
+   18. DECLARATION VALIDATION
 ========================================================= */
 
 const declaration = document.getElementById("declaration");
@@ -447,37 +464,32 @@ function validateDeclaration() {
 }
 
 /* =========================================================
-   17. FINAL FORM SUBMISSION
+   19. FINAL REGISTRATION SUBMISSION
 ========================================================= */
 
-const submitButton = document.getElementById("submitRegistration");
-
 submitButton.addEventListener("click", () => {
-
-    if (!validateFields(availabilitySection)) return;
-
-    if (!validateDeclaration()) return;
-
-    // Validate every registration section before submission.
+    // Validate all five sections in order.
 
     for (let i = 0; i < sections.length; i++) {
-        const section = sections[i];
+        showStep(i);
 
-        if (!validateAccount() && i === 0) {
-            showStep(0);
-            return;
-        }
+        const valid = i === 0
+            ? validateAccount()
+            : validateFields(sections[i]);
 
-        if (i > 0 && !validateFields(section)) {
-            showStep(i);
+        if (!valid) {
             return;
         }
     }
 
-    // Registration is valid.
-    // Connect Supabase submission here.
+    // Validate declaration.
 
-    console.log("Registration form is valid.");
+    if (!validateDeclaration()) {
+        showStep(4);
+        return;
+    }
+
+    // Registration validation successful.
 
     sections.forEach(section => {
         section.classList.remove("active");
@@ -489,10 +501,12 @@ submitButton.addEventListener("click", () => {
         top: 0,
         behavior: "smooth"
     });
+
+    console.log("TEAM UNITY registration validated successfully.");
 });
 
 /* =========================================================
-   18. INITIALIZE REGISTRATION
+   20. INITIALIZE REGISTRATION
 ========================================================= */
 
 updateArtFormFields();
