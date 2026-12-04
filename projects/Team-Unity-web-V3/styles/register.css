@@ -286,17 +286,6 @@ textarea {
     background: white;
 }
 
-/* dropdown */
-
-strong {
-    font-weight: bolder;
-}
-
-.type-des {
-    font-size: small;
-}
-
-
 /* =========================================================
    08. TEXTAREA
 ========================================================= */
@@ -838,3 +827,152 @@ button:focus-visible {
     }
 }
 
+
+/* =====================================
+   CUSTOM REGISTRATION TYPE DROPDOWN
+===================================== */
+.registration-type-group {
+    position: relative;
+}
+.custom-select {
+    position: relative;
+    width: 100%;
+}
+/* Preserve original select for form data */
+.registration-type-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+/* Dropdown trigger */
+.custom-select-trigger {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: none;
+    transform: none;
+}
+.custom-select-trigger:hover {
+    background: var(--surface-secondary);
+    border-color: var(--primary-light);
+    box-shadow: none;
+    transform: none;
+}
+.custom-select-trigger:focus-visible {
+    outline: 3px solid rgba(32, 54, 111, 0.15);
+    outline-offset: 2px;
+}
+.custom-select-trigger.has-value {
+    color: var(--text-primary);
+}
+/* Arrow */
+.custom-select-arrow {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-right: 2px solid var(--text-secondary);
+    border-bottom: 2px solid var(--text-secondary);
+    transform: rotate(45deg) translateY(-3px);
+    transition: transform 0.2s ease;
+}
+.custom-select.open .custom-select-arrow {
+    transform: rotate(225deg) translateY(-2px);
+}
+/* Dropdown menu */
+.custom-select-menu {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    max-height: 300px;
+    overflow-y: auto;
+}
+.custom-select-menu[hidden] {
+    display: none;
+}
+/* Individual options */
+.custom-select-option {
+    width: 100%;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 12px 13px;
+    background: transparent;
+    color: var(--text-primary);
+    border: none;
+    border-radius: 7px;
+    text-align: left;
+    box-shadow: none;
+    transform: none;
+}
+.custom-select-option:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: none;
+    transform: none;
+}
+.custom-select-option strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+}
+.custom-select-option small {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.custom-select-option.selected {
+    background: var(--primary-soft);
+}
+.custom-select-option.selected small {
+    color: var(--text-secondary);
+}
+/* Validation */
+.registration-type-error {
+    display: block;
+    color: var(--error);
+    font-size: 11px;
+    margin-top: 5px;
+}
+.custom-select-trigger.invalid {
+    border-color: var(--error);
+}
+/* Mobile */
+@media (max-width: 480px) {
+    .custom-select-option {
+        padding: 13px 11px;
+    }
+    .custom-select-option strong {
+        font-size: 13px;
+    }
+    .custom-select-option small {
+        font-size: 10px;
+    }
+}

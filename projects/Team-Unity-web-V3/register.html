@@ -49,10 +49,47 @@
                 <option value="" disabled selected>
                     Select your registration type
                 </option>
-                <option value="artist"><strong>Artist</strong><div class="type-des"> - Interested in learning folk artsand continuing with our team</div></option>
-                <option value="trainer"><strong>Trainer</strong><div class="type-des"> - Experienced in folk arts andinterested in training our team</div></option>
-                <option value="volunteer"><strong>Volunteer</strong><div class="type-des"> - Interested in joining our team and supporting its activities</div></option>
-                <option value="others"><strong>Others</strong><div class="type-des"> - Interested in participating only in particular events</div></option>
+
+
+<!-- REGISTRATION TYPE CUSTOM DROPDOWN -->
+<div class="form-group registration-type-group">
+    <label for="registrationTypeButton">Registration Type</label>
+    <div class="custom-select" id="registrationTypeDropdown">
+        <!-- ORIGINAL SELECT: PRESERVED FOR JAVASCRIPT AND SUPABASE -->
+        <select id="registrationType" name="registration_type" required class="registration-type-native" tabindex="-1" aria-hidden="true">
+            <option value="" selected disabled>Select your registration type</option>
+            <option value="artist">Artist</option>
+            <option value="trainer">Trainer</option>
+            <option value="volunteer">Volunteer</option>
+            <option value="others">Others</option>
+        </select>
+        <!-- DROPDOWN TRIGGER -->
+        <button type="button" class="custom-select-trigger" id="registrationTypeButton" aria-haspopup="listbox" aria-expanded="false">
+            <span id="registrationTypeLabel">Select your registration type</span>
+            <span class="custom-select-arrow"></span>
+        </button>
+        <!-- DROPDOWN OPTIONS -->
+        <div class="custom-select-menu" id="registrationTypeMenu" role="listbox" hidden>
+            <button type="button" class="custom-select-option" data-value="artist" role="option">
+                <strong>Artist</strong>
+                <small>Interested in learning folk arts and continuing with our team</small>
+            </button>
+            <button type="button" class="custom-select-option" data-value="trainer" role="option">
+                <strong>Trainer</strong>
+                <small>Experienced in folk arts and interested in training our team</small>
+            </button>
+            <button type="button" class="custom-select-option" data-value="volunteer" role="option">
+                <strong>Volunteer</strong>
+                <small>Interested in joining our team and supporting its activities</small>
+            </button>
+            <button type="button" class="custom-select-option" data-value="others" role="option">
+                <strong>Others</strong>
+                <small>Interested in participating only in particular events</small>
+            </button>
+        </div>
+        <small class="registration-type-error" id="registrationTypeError"></small>
+    </div>
+</div>
             </select>
         </div>
         <button type="button" id="accountNext">

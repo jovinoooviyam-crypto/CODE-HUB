@@ -1,231 +1,323 @@
 
 /* =========================================================
-   TEAM UNITY — REGISTRATION SYSTEM
-   ARTIST | TRAINER | VOLUNTEER | OTHERS
+   TEAM UNITY - REGISTRATION FORM
+   MULTI-STEP NAVIGATION + VALIDATION
 ========================================================= */
+
 /* =========================================================
-   01. MULTI-STEP NAVIGATION
+   01. ELEMENT REFERENCES
 ========================================================= */
+
 const sections = document.querySelectorAll(".registration-section");
+const accountSection = document.getElementById("accountSection");
+const personalSection = document.getElementById("personalSection");
+const addressSection = document.getElementById("addressSection");
+const artSection = document.getElementById("artSection");
+const otherSection = document.getElementById("otherSection");
+const availabilitySection = document.getElementById("availabilitySection");
+
+const registrationType = document.getElementById("registrationType");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+
 let currentStep = 0;
+
+/* =========================================================
+   02. CUSTOM REGISTRATION TYPE DROPDOWN
+========================================================= */
+
+const registrationTypeDropdown = document.getElementById("registrationTypeDropdown");
+const registrationTypeButton = document.getElementById("registrationTypeButton");
+const registrationTypeMenu = document.getElementById("registrationTypeMenu");
+const registrationTypeLabel = document.getElementById("registrationTypeLabel");
+const registrationTypeError = document.getElementById("registrationTypeError");
+
+function closeRegistrationTypeMenu() {
+    registrationTypeMenu.hidden = true;
+    registrationTypeDropdown.classList.remove("open");
+    registrationTypeButton.setAttribute("aria-expanded", "false");
+}
+
+registrationTypeButton.addEventListener("click", () => {
+    const isOpening = registrationTypeMenu.hidden;
+    registrationTypeMenu.hidden = !isOpening;
+    registrationTypeDropdown.classList.toggle("open", isOpening);
+    registrationTypeButton.setAttribute("aria-expanded", String(isOpening));
+});
+
+registrationTypeMenu.querySelectorAll(".custom-select-option").forEach(option => {
+    option.addEventListener("click", () => {
+        const value = option.dataset.value;
+        registrationType.value = value;
+        registrationTypeLabel.textContent = option.querySelector(".option-title").textContent;
+        registrationTypeButton.classList.add("has-value");
+        registrationTypeDropdown.classList.remove("invalid");
+        registrationTypeError.textContent = "";
+
+        registrationTypeMenu.querySelectorAll(".custom-select-option").forEach(item => {
+            item.classList.toggle("selected", item === option);
+            item.setAttribute("aria-selected", String(item === option));
+        });
+
+        closeRegistrationTypeMenu();
+        registrationType.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+});
+
+document.addEventListener("click", event => {
+    if (!registrationTypeDropdown.contains(event.target)) {
+        closeRegistrationTypeMenu();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeRegistrationTypeMenu();
+    }
+});
+
+/* =========================================================
+   03. MULTI-STEP NAVIGATION
+========================================================= */
+
 function showStep(step) {
-    if (step < 0 || step >= sections.length) return;
     sections.forEach((section, index) => {
         section.classList.toggle("active", index === step);
     });
-    currentStep = step;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-function isHidden(element) {
-    return window.getComputedStyle(element).display === "none";
-}
-function validateFields(section, conditionalSelectors = []) {
-    const fields = section.querySelectorAll("input, select, textarea");
-    for (const field of fields) {
-        const hiddenParent = conditionalSelectors
-            .map(selector => field.closest(selector))
-            .find(parent => parent && isHidden(parent));
-        if (hiddenParent) continue;
-        if (!field.checkValidity()) {
-            field.reportValidity();
-            return false;
-        }
-    }
-    return true;
-}
-document.querySelectorAll("[data-prev]").forEach(button => {
-    button.addEventListener("click", () => {
-        if (currentStep > 0) showStep(currentStep - 1);
-    });
-});
-/* =========================================================
-   02. SECTION 01 — ACCOUNT REGISTRATION
-========================================================= */
-const accountSection = document.getElementById("accountSection");
-const username = document.getElementById("username");
-const password = document.getElementById("password");
-const confirmPassword = document.getElementById("confirmPassword");
-const registrationType = document.getElementById("registrationType");
-const accountNext = document.getElementById("accountNext");
-function validatePassword() {
-    if (password.value !== confirmPassword.value) {
-        confirmPassword.setCustomValidity("Passwords do not match.");
-        return false;
-    }
-    confirmPassword.setCustomValidity("");
-    return true;
-}
-password.addEventListener("input", validatePassword);
-confirmPassword.addEventListener("input", validatePassword);
-function validateAccount() {
-    validatePassword();
-    return validateFields(accountSection);
-}
-accountNext.addEventListener("click", () => {
-    if (validateAccount()) showStep(1);
-});
-/* =========================================================
-   03. SECTION 02 — PERSONAL DETAILS
-========================================================= */
-const personalSection = document.getElementById("personalDetailsSection");
-const personalNext = document.getElementById("personalNext");
-const profession = document.getElementById("profession");
-const sameWhatsapp = document.getElementById("sameWhatsapp");
-const contactNumber = document.getElementById("contactNumber");
-const whatsappNumber = document.getElementById("whatsappNumber");
-const emergencyNumber = document.getElementById("emergencyNumber");
-const professionFields = {
-    School: document.querySelector(".profession-school"),
-    College: document.querySelector(".profession-college"),
-    Work: document.querySelector(".profession-work"),
-    Others: document.querySelector(".profession-others")
-};
-function updateProfessionFields() {
-    Object.values(professionFields).forEach(field => {
-        if (!field) return;
-        field.style.display = "none";
-        field.querySelectorAll("input, select, textarea").forEach(input => {
-            input.required = false;
-        });
-    });
-    const activeField = professionFields[profession.value];
-    if (activeField) {
-        activeField.style.display = "flex";
-        activeField.querySelectorAll("input, select, textarea").forEach(input => {
-            input.required = true;
-        });
-    }
-}
-profession.addEventListener("change", updateProfessionFields);
-sameWhatsapp.addEventListener("change", () => {
-    if (sameWhatsapp.checked) {
-        whatsappNumber.value = contactNumber.value;
-        whatsappNumber.readOnly = true;
-    } else {
-        whatsappNumber.readOnly = false;
-        whatsappNumber.value = "";
-    }
-});
-contactNumber.addEventListener("input", () => {
-    contactNumber.value = contactNumber.value.replace(/[^0-9]/g, "");
-    if (sameWhatsapp.checked) {
-        whatsappNumber.value = contactNumber.value;
-    }
-});
-whatsappNumber.addEventListener("input", () => {
-    whatsappNumber.value = whatsappNumber.value.replace(/[^0-9]/g, "");
-});
-emergencyNumber.addEventListener("input", () => {
-    emergencyNumber.value = emergencyNumber.value.replace(/[^0-9]/g, "");
-});
-function validatePersonalDetails() {
-    return validateFields(personalSection, [".profession-conditional"]);
-}
-personalNext.addEventListener("click", () => {
-    if (validatePersonalDetails()) showStep(2);
-});
-/* =========================================================
-   04. SECTION 03 — ART FORM & EXPERIENCE
-========================================================= */
-const artDetailsSection = document.getElementById("artDetailsSection");
-const artDetailsNext = document.getElementById("artDetailsNext");
-const priorExperience = document.getElementById("priorExperience");
-const previousOrganization = document.getElementById("previousOrganization");
-const artistArtForm = document.querySelector(".artist-art-form");
-const trainerArtForm = document.querySelector(".trainer-art-form");
-const experienceConditional = document.querySelector(".experience-conditional");
-const organizationConditional = document.querySelector(".organization-conditional");
-const experienceDetails = document.getElementById("experienceDetails");
-const organizationName = document.getElementById("organizationName");
-function updateArtFormFields() {
-    artistArtForm.style.display = "none";
-    trainerArtForm.style.display = "none";
-    if (registrationType.value === "artist") {
-        artistArtForm.style.display = "flex";
-    } else if (registrationType.value === "trainer") {
-        trainerArtForm.style.display = "flex";
-    }
-}
-registrationType.addEventListener("change", updateArtFormFields);
-function updateExperienceFields() {
-    const showDetails = priorExperience.value === "Yes";
-    experienceConditional.style.display = showDetails ? "flex" : "none";
-    if (!showDetails) experienceDetails.value = "";
-}
-priorExperience.addEventListener("change", updateExperienceFields);
-function updateOrganizationFields() {
-    const showDetails = previousOrganization.value === "Yes";
-    organizationConditional.style.display = showDetails ? "flex" : "none";
-    if (!showDetails) organizationName.value = "";
-}
-previousOrganization.addEventListener("change", updateOrganizationFields);
-function validateArtDetails() {
-    return validateFields(artDetailsSection, [
-        ".artist-art-form",
-        ".trainer-art-form",
-        ".experience-conditional",
-        ".organization-conditional"
-    ]);
-}
-artDetailsNext.addEventListener("click", () => {
-    if (validateArtDetails()) showStep(3);
-});
-/* =========================================================
-   05. SECTION 04 — ADDITIONAL INFORMATION
-========================================================= */
-const otherDetailsSection = document.getElementById("otherDetailsSection");
-const otherDetailsNext = document.getElementById("otherDetailsNext");
-function validateOtherDetails() {
-    return validateFields(otherDetailsSection);
-}
-otherDetailsNext.addEventListener("click", () => {
-    if (validateOtherDetails()) showStep(4);
-});
-/* =========================================================
-   06. SECTION 05 — AVAILABILITY & DECLARATION
-========================================================= */
-const availabilitySection = document.getElementById("availabilitySection");
-const previousEvents = document.getElementById("previousEvents");
-const previousEventsConditional = document.querySelector(".previous-events-conditional");
-const previousEventDetails = document.getElementById("previousEventDetails");
-const submitRegistration = document.getElementById("submitRegistration");
-function updatePreviousEventsFields() {
-    const showDetails = previousEvents.value === "Yes";
-    previousEventsConditional.style.display = showDetails ? "flex" : "none";
-    if (!showDetails) previousEventDetails.value = "";
-}
-previousEvents.addEventListener("change", updatePreviousEventsFields);
-function validateAvailability() {
-    return validateFields(availabilitySection, [".previous-events-conditional"]);
-}
-submitRegistration.addEventListener("click", event => {
-    event.preventDefault();
-    if (!validateAvailability()) return;
-    showRegistrationSuccess();
-});
-/* =========================================================
-   07. INITIALIZE ALL CONDITIONAL FIELDS
-========================================================= */
-updateProfessionFields();
-updateArtFormFields();
-updateExperienceFields();
-updateOrganizationFields();
-updatePreviousEventsFields();
-/* =========================================================
-   08. INITIALIZE REGISTRATION
-========================================================= */
-showStep(0);
 
-/* ============================ */
-/* REGISTRATION SUCCESS */
-/* ============================ */
-function showRegistrationSuccess() {
-    document.querySelectorAll(".registration-section").forEach(section => {
-        section.style.display = "none";
-    });
-    document.getElementById("registrationSuccess").classList.add("active");
+    currentStep = step;
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
 }
+
+function nextStep() {
+    if (currentStep < sections.length - 1) {
+        if (!validateCurrentStep()) return;
+        showStep(currentStep + 1);
+    }
+}
+
+function previousStep() {
+    if (currentStep > 0) {
+        showStep(currentStep - 1);
+    }
+}
+
+/* =========================================================
+   04. STEP VALIDATION
+========================================================= */
+
+function validateCurrentStep() {
+    const currentSection = sections[currentStep];
+
+    if (currentSection === accountSection) {
+        return validateAccount();
+    }
+
+    return validateFields(currentSection);
+}
+
+function validateFields(section, conditionalSelectors = []) {
+    const fields = section.querySelectorAll("input, select, textarea");
+
+    for (const field of fields) {
+        if (field.disabled) continue;
+
+        const isConditional = conditionalSelectors.some(selector => {
+            return field.matches(selector);
+        });
+
+        if (isConditional) continue;
+
+        if (!field.checkValidity()) {
+            field.reportValidity();
+            field.focus();
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/* =========================================================
+   05. ACCOUNT VALIDATION
+========================================================= */
+
+function validateAccount() {
+    validatePassword();
+
+    if (!registrationType.value) {
+        registrationTypeDropdown.classList.add("invalid");
+        registrationTypeError.textContent = "Please select your registration type.";
+        registrationTypeButton.focus();
+        return false;
+    }
+
+    registrationTypeDropdown.classList.remove("invalid");
+    registrationTypeError.textContent = "";
+
+    return validateFields(accountSection);
+}
+
+/* =========================================================
+   06. PASSWORD VALIDATION
+========================================================= */
+
+function validatePassword() {
+    if (confirmPassword.value === "") {
+        confirmPassword.setCustomValidity("");
+        return;
+    }
+
+    if (password.value !== confirmPassword.value) {
+        confirmPassword.setCustomValidity("Passwords do not match.");
+    } else {
+        confirmPassword.setCustomValidity("");
+    }
+}
+
+password.addEventListener("input", validatePassword);
+confirmPassword.addEventListener("input", validatePassword);
+
+/* =========================================================
+   07. CONDITIONAL ART FORM FIELDS
+========================================================= */
+
+function updateArtFormFields() {
+    const selectedType = registrationType.value;
+
+    const artistFields = document.querySelectorAll(".artist-fields");
+    const trainerFields = document.querySelectorAll(".trainer-fields");
+
+    artistFields.forEach(field => {
+        field.classList.toggle("hidden", selectedType !== "artist");
+    });
+
+    trainerFields.forEach(field => {
+        field.classList.toggle("hidden", selectedType !== "trainer");
+    });
+}
+
+registrationType.addEventListener("change", updateArtFormFields);
+
+/* =========================================================
+   08. CONDITIONAL PRIOR EXPERIENCE
+========================================================= */
+
+const priorExperience = document.getElementById("priorExperience");
+const priorExperienceField = document.getElementById("priorExperienceField");
+
+if (priorExperience && priorExperienceField) {
+    priorExperience.addEventListener("change", () => {
+        const show = priorExperience.value === "yes";
+        priorExperienceField.classList.toggle("hidden", !show);
+
+        if (!show) {
+            const input = priorExperienceField.querySelector("textarea, input");
+            if (input) input.value = "";
+        }
+    });
+}
+
+/* =========================================================
+   09. CONDITIONAL PREVIOUS EVENTS
+========================================================= */
+
+const previousEvents = document.getElementById("previousEvents");
+const previousEventsField = document.getElementById("previousEventsField");
+
+if (previousEvents && previousEventsField) {
+    previousEvents.addEventListener("change", () => {
+        const show = previousEvents.value === "yes";
+        previousEventsField.classList.toggle("hidden", !show);
+
+        if (!show) {
+            const input = previousEventsField.querySelector("textarea, input");
+            if (input) input.value = "";
+        }
+    });
+}
+
+/* =========================================================
+   10. AVAILABILITY CHECKBOX VALIDATION
+========================================================= */
+
+function validateAvailability() {
+    const availabilityOptions = document.querySelectorAll(
+        'input[name="availability[]"]'
+    );
+
+    if (availabilityOptions.length === 0) return true;
+
+    const isSelected = [...availabilityOptions].some(option => option.checked);
+
+    if (!isSelected) {
+        alert("Please select your availability.");
+        availabilityOptions[0].focus();
+        return false;
+    }
+
+    return true;
+}
+
+/* =========================================================
+   11. DECLARATION VALIDATION
+========================================================= */
+
+const declaration = document.getElementById("declaration");
+
+function validateDeclaration() {
+    if (!declaration) return true;
+
+    if (!declaration.checked) {
+        alert("Please accept the declaration before submitting.");
+        declaration.focus();
+        return false;
+    }
+
+    return true;
+}
+
+/* =========================================================
+   12. FINAL FORM SUBMISSION
+========================================================= */
+
+const registrationForm = document.getElementById("registrationForm");
+
+if (registrationForm) {
+    registrationForm.addEventListener("submit", event => {
+        event.preventDefault();
+
+        if (!validateCurrentStep()) return;
+        if (!validateAvailability()) return;
+        if (!validateDeclaration()) return;
+
+        if (!registrationForm.checkValidity()) {
+            const invalidField = registrationForm.querySelector(":invalid");
+            if (invalidField) {
+                const sectionIndex = [...sections].findIndex(section =>
+                    section.contains(invalidField)
+                );
+
+                if (sectionIndex !== -1) showStep(sectionIndex);
+
+                invalidField.reportValidity();
+                invalidField.focus();
+            }
+            return;
+        }
+
+        // Connect your Supabase submission code here.
+        console.log("Registration form is valid.");
+    });
+}
+
+/* =========================================================
+   13. INITIALIZE FORM
+========================================================= */
+
+showStep(0);
+updateArtFormFields();
