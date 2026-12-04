@@ -976,3 +976,30 @@ button:focus-visible {
         font-size: 10px;
     }
 }
+
+/* =================== */
+/* PASSWORD CONDITIONS */
+/* =================== */
+
+.password-conditions {
+    display: grid;
+    gap: 5px;
+    margin-top: 10px;
+}
+.password-conditions p,
+.password-match {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.password-conditions .valid,
+.password-match.valid {
+    color: #16a34a;
+}
+.password-conditions .invalid,
+.password-match.invalid {
+    color: #dc2626;
+}
+.password-match {
+    margin-top: 8px;
+}

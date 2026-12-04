@@ -8,85 +8,156 @@
     <link rel="stylesheet" href="styles/register.css">
 </head>
 <body>
-    <section class="registration-section" id="accountSection">
-        <div class="section-heading">
-            <span class="section-number">01</span>
-            <h2>Account Registration</h2>
-            <p>
-                Create your account and tell us how
-                you would like to be part of TEAM UNITY.
-            </p>
-        </div>
-
-        <!-- ================= -->
-        <!-- LOGIN CREDENTIALS -->
-        <!-- ================= -->
-
-        <div class="form-group">
-            <label for="username">Username</label>
-            <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
-        </div>
-
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password">
-        </div>
-
-        <div class="form-group">
-            <label for="confirmPassword">
-                Reconfirm Password
-            </label>
-            <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter your password" required autocomplete="new-password">
-        </div>
-
-        <!-- REGISTRATION TYPE -->
-
-
-<!-- REGISTRATION TYPE CUSTOM DROPDOWN -->
-<div class="form-group registration-type-group">
-    <label for="registrationTypeButton">Registration Type</label>
-    <div class="custom-select" id="registrationTypeDropdown">
-        <!-- ORIGINAL SELECT: PRESERVED FOR JAVASCRIPT AND SUPABASE -->
-        <select id="registrationType" name="registration_type" required class="registration-type-native" tabindex="-1" aria-hidden="true">
-            <option value="" selected disabled>Select your registration type</option>
-            <option value="artist">Artist</option>
-            <option value="trainer">Trainer</option>
-            <option value="volunteer">Volunteer</option>
-            <option value="others">Others</option>
-        </select>
-        <!-- DROPDOWN TRIGGER -->
-        <button type="button" class="custom-select-trigger" id="registrationTypeButton" aria-haspopup="listbox" aria-expanded="false">
-            <span id="registrationTypeLabel">Select your registration type</span>
-            <span class="custom-select-arrow"></span>
-        </button>
-        <!-- DROPDOWN OPTIONS -->
-        <div class="custom-select-menu" id="registrationTypeMenu" role="listbox" hidden>
-            <button type="button" class="custom-select-option" data-value="artist" role="option">
-                <strong>Artist</strong>
-                <small>Interested in learning folk arts and continuing with our team</small>
-            </button>
-            <button type="button" class="custom-select-option" data-value="trainer" role="option">
-                <strong>Trainer</strong>
-                <small>Experienced in folk arts and interested in training our team</small>
-            </button>
-            <button type="button" class="custom-select-option" data-value="volunteer" role="option">
-                <strong>Volunteer</strong>
-                <small>Interested in joining our team and supporting its activities</small>
-            </button>
-            <button type="button" class="custom-select-option" data-value="others" role="option">
-                <strong>Others</strong>
-                <small>Interested in participating only in particular events</small>
-            </button>
-        </div>
-        <small class="registration-type-error" id="registrationTypeError"></small>
+    
+<section class="registration-section" id="accountSection">
+    <div class="section-heading">
+        <span class="section-number">01</span>
+        <h2>Account Registration</h2>
+        <p>
+            Create your account and tell us how
+            you would like to be part of TEAM UNITY.
+        </p>
     </div>
-</div>
 
+    <!-- LOGIN CREDENTIALS -->
+    <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+    </div>
 
-        <button type="button" id="accountNext">
-            Continue
-        </button>
-    </section>
+    <!-- PASSWORD -->
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password">
+        <div class="password-conditions" id="passwordConditions">
+            <p id="length" class="invalid">✗ At least 8 characters</p>
+            <p id="uppercase" class="invalid">✗ One uppercase letter (A-Z)</p>
+            <p id="lowercase" class="invalid">✗ One lowercase letter (a-z)</p>
+            <p id="number" class="invalid">✗ One number (0-9)</p>
+            <p id="special" class="invalid">✗ One special character (@#$!%&*)</p>
+        </div>
+    </div>
+
+    <!-- CONFIRM PASSWORD -->
+    <div class="form-group">
+        <label for="confirmPassword">Reconfirm Password</label>
+        <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter your password" required autocomplete="new-password">
+        <p id="passwordMatch" class="password-match"></p>
+    </div>
+
+    <!-- REGISTRATION TYPE CUSTOM DROPDOWN -->
+    <div class="form-group registration-type-group">
+        <label for="registrationTypeButton">Registration Type</label>
+        <div class="custom-select" id="registrationTypeDropdown">
+
+            <!-- ORIGINAL SELECT -->
+            <select id="registrationType" name="registration_type" required class="registration-type-native" tabindex="-1" aria-hidden="true">
+                <option value="" selected disabled>Select your registration type</option>
+                <option value="artist">Artist</option>
+                <option value="trainer">Trainer</option>
+                <option value="volunteer">Volunteer</option>
+                <option value="others">Others</option>
+            </select>
+
+            <!-- DROPDOWN TRIGGER -->
+            <button type="button" class="custom-select-trigger" id="registrationTypeButton" aria-haspopup="listbox" aria-expanded="false">
+                <span id="registrationTypeLabel">Select your registration type</span>
+                <span class="custom-select-arrow"></span>
+            </button>
+
+            <!-- DROPDOWN OPTIONS -->
+            <div class="custom-select-menu" id="registrationTypeMenu" role="listbox" hidden>
+                <button type="button" class="custom-select-option" data-value="artist" role="option">
+                    <strong>Artist</strong>
+                    <small>Interested in learning folk arts and continuing with our team</small>
+                </button>
+                <button type="button" class="custom-select-option" data-value="trainer" role="option">
+                    <strong>Trainer</strong>
+                    <small>Experienced in folk arts and interested in training our team</small>
+                </button>
+                <button type="button" class="custom-select-option" data-value="volunteer" role="option">
+                    <strong>Volunteer</strong>
+                    <small>Interested in joining our team and supporting its activities</small>
+                </button>
+                <button type="button" class="custom-select-option" data-value="others" role="option">
+                    <strong>Others</strong>
+                    <small>Interested in participating only in particular events</small>
+                </button>
+            </div>
+
+            <small class="registration-type-error" id="registrationTypeError"></small>
+        </div>
+    </div>
+
+    <button type="button" id="accountNext">
+        Continue
+    </button>
+</section>
+
+<script>
+const passwordInput = document.getElementById("password");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+
+const passwordRules = {
+    length: {
+        regex: /.{8,}/,
+        text: "At least 8 characters"
+    },
+    uppercase: {
+        regex: /[A-Z]/,
+        text: "One uppercase letter (A-Z)"
+    },
+    lowercase: {
+        regex: /[a-z]/,
+        text: "One lowercase letter (a-z)"
+    },
+    number: {
+        regex: /[0-9]/,
+        text: "One number (0-9)"
+    },
+    special: {
+        regex: /[!@#$%^&*(),.?":{}|<>]/,
+        text: "One special character (@#$!%&*)"
+    }
+};
+
+function validatePassword() {
+    const value = passwordInput.value;
+
+    Object.entries(passwordRules).forEach(([id, rule]) => {
+        const element = document.getElementById(id);
+        const valid = rule.regex.test(value);
+
+        element.textContent = `${valid ? "✓" : "✗"} ${rule.text}`;
+        element.classList.toggle("valid", valid);
+        element.classList.toggle("invalid", !valid);
+    });
+
+    checkPasswordMatch();
+}
+
+function checkPasswordMatch() {
+    const matchElement = document.getElementById("passwordMatch");
+
+    if (!confirmPasswordInput.value) {
+        matchElement.textContent = "";
+        matchElement.classList.remove("valid", "invalid");
+        return;
+    }
+
+    const valid = passwordInput.value === confirmPasswordInput.value;
+
+    matchElement.textContent = valid
+        ? "✓ Passwords match"
+        : "✗ Passwords do not match";
+
+    matchElement.classList.toggle("valid", valid);
+    matchElement.classList.toggle("invalid", !valid);
+}
+
+passwordInput.addEventListener("input", validatePassword);
+confirmPasswordInput.addEventListener("input", checkPasswordMatch);
+</script>
 
     <!-- ================ -->
     <!-- PERSONAL DETAILS -->
