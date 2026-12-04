@@ -1,16 +1,26 @@
 
 /* =========================================================
-   TEAM UNITY - REGISTRATION FORM
-   COMPLETE MULTI-STEP NAVIGATION + VALIDATION
+   00. SUPABASE CONNECTION
 ========================================================= */
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://wtyqoamsuhpxhvminyil.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// IMPORTANT: Replace this with your actual deployed website URL.
+// Also add this URL to Supabase > Authentication > URL Configuration > Redirect URLs.
+const EMAIL_REDIRECT_URL = "https://codehub2026.vercel.app/projects/Team-Unity-web-V3/login.html";
 
 /* =========================================================
    01. ELEMENT REFERENCES
 ========================================================= */
-
 const sections = [...document.querySelectorAll(".registration-section")];
 const accountSection = document.getElementById("accountSection");
 const registrationType = document.getElementById("registrationType");
+const username = document.getElementById("username");
+const email = document.getElementById("email");
 const password = document.getElementById("password");
 const confirmPassword = document.getElementById("confirmPassword");
 const passwordConditionsBox = document.getElementById("passwordConditions");
@@ -19,11 +29,11 @@ const successSection = document.getElementById("registrationSuccess");
 const submitButton = document.getElementById("submitRegistration");
 
 let currentStep = 0;
+let passwordTouched = false;
 
 /* =========================================================
    02. CUSTOM REGISTRATION TYPE DROPDOWN
 ========================================================= */
-
 const registrationTypeDropdown = document.getElementById("registrationTypeDropdown");
 const registrationTypeButton = document.getElementById("registrationTypeButton");
 const registrationTypeMenu = document.getElementById("registrationTypeMenu");
@@ -82,7 +92,6 @@ document.addEventListener("keydown", event => {
 /* =========================================================
    03. MULTI-STEP NAVIGATION
 ========================================================= */
-
 function showStep(step) {
     if (step < 0 || step >= sections.length) return;
 
@@ -116,7 +125,6 @@ function previousStep() {
 /* =========================================================
    04. NAVIGATION BUTTON EVENTS
 ========================================================= */
-
 document.getElementById("accountNext").addEventListener("click", nextStep);
 document.getElementById("personalNext").addEventListener("click", nextStep);
 document.getElementById("artDetailsNext").addEventListener("click", nextStep);
@@ -129,7 +137,6 @@ document.querySelectorAll("[data-prev]").forEach(button => {
 /* =========================================================
    05. CONDITIONAL FIELD DETECTION
 ========================================================= */
-
 const conditionalSelectors = [
     ".profession-conditional",
     ".artist-art-form",
@@ -141,14 +148,12 @@ const conditionalSelectors = [
 
 function isConditionalFieldHidden(field) {
     const parent = field.closest(conditionalSelectors.join(","));
-
     return parent && getComputedStyle(parent).display === "none";
 }
 
 /* =========================================================
    06. FIELD VALIDATION
 ========================================================= */
-
 function validateFields(section) {
     const fields = section.querySelectorAll("input, select, textarea");
 
@@ -171,7 +176,6 @@ function validateFields(section) {
 /* =========================================================
    07. CURRENT STEP VALIDATION
 ========================================================= */
-
 function validateCurrentStep() {
     const section = sections[currentStep];
 
@@ -185,7 +189,6 @@ function validateCurrentStep() {
 /* =========================================================
    08. PASSWORD CONDITIONS
 ========================================================= */
-
 const passwordRules = {
     length: /.{8,}/,
     uppercase: /[A-Z]/,
@@ -194,10 +197,10 @@ const passwordRules = {
     special: /[@#$!%&*]/
 };
 
-function validatePassword() {
+function validatePassword(showConditions = passwordTouched) {
     const value = password.value;
 
-    passwordConditionsBox.hidden = value.length === 0;
+    passwordConditionsBox.hidden = !showConditions;
 
     let validPassword = true;
 
@@ -207,7 +210,7 @@ function validatePassword() {
 
         element.classList.toggle("valid", valid);
         element.classList.toggle("invalid", !valid);
-        element.style.display = valid ? "none" : "block";
+        element.style.display = showConditions && !valid ? "block" : "none";
 
         if (!valid) validPassword = false;
     });
@@ -220,7 +223,6 @@ function validatePassword() {
 /* =========================================================
    09. CONFIRM PASSWORD VALIDATION
 ========================================================= */
-
 function checkPasswordMatch() {
     if (!confirmPassword.value) {
         passwordMatch.textContent = "";
@@ -245,13 +247,16 @@ function checkPasswordMatch() {
     return matched;
 }
 
-password.addEventListener("input", validatePassword);
+password.addEventListener("input", () => {
+    passwordTouched = true;
+    validatePassword(true);
+});
+
 confirmPassword.addEventListener("input", checkPasswordMatch);
 
 /* =========================================================
    10. ACCOUNT VALIDATION
 ========================================================= */
-
 function validateAccount() {
     if (!registrationType.value) {
         registrationTypeDropdown.classList.add("invalid");
@@ -265,9 +270,15 @@ function validateAccount() {
     registrationTypeButton.classList.remove("invalid");
     registrationTypeError.textContent = "";
 
+    username.setCustomValidity(
+        username.value.trim() ? "" : "Please enter a username."
+    );
+
     if (!validateFields(accountSection)) return false;
 
-    if (!validatePassword()) {
+    passwordTouched = true;
+
+    if (!validatePassword(true)) {
         password.focus();
         return false;
     }
@@ -284,7 +295,6 @@ function validateAccount() {
 /* =========================================================
    11. ARTIST AND TRAINER CONDITIONAL FIELDS
 ========================================================= */
-
 const artistFields = document.querySelectorAll(".artist-art-form");
 const trainerFields = document.querySelectorAll(".trainer-art-form");
 
@@ -319,7 +329,6 @@ registrationType.addEventListener("change", updateArtFormFields);
 /* =========================================================
    12. PROFESSION CONDITIONAL FIELDS
 ========================================================= */
-
 const profession = document.getElementById("profession");
 
 const professionConditions = {
@@ -352,7 +361,6 @@ profession.addEventListener("change", updateProfessionFields);
 /* =========================================================
    13. PRIOR EXPERIENCE CONDITIONAL FIELD
 ========================================================= */
-
 const priorExperience = document.getElementById("priorExperience");
 const experienceField = document.querySelector(".experience-conditional");
 
@@ -371,7 +379,6 @@ priorExperience.addEventListener("change", updateExperienceFields);
 /* =========================================================
    14. PREVIOUS ORGANISATION CONDITIONAL FIELD
 ========================================================= */
-
 const previousOrganization = document.getElementById("previousOrganization");
 const organizationField = document.querySelector(".organization-conditional");
 
@@ -390,7 +397,6 @@ previousOrganization.addEventListener("change", updateOrganizationFields);
 /* =========================================================
    15. PREVIOUS EVENTS CONDITIONAL FIELD
 ========================================================= */
-
 const previousEvents = document.getElementById("previousEvents");
 const previousEventsField = document.querySelector(".previous-events-conditional");
 
@@ -409,7 +415,6 @@ previousEvents.addEventListener("change", updatePreviousEventsFields);
 /* =========================================================
    16. WHATSAPP SAME AS CONTACT NUMBER
 ========================================================= */
-
 const sameWhatsapp = document.getElementById("sameWhatsapp");
 const contactNumber = document.getElementById("contactNumber");
 const whatsappNumber = document.getElementById("whatsappNumber");
@@ -435,7 +440,6 @@ contactNumber.addEventListener("input", () => {
 /* =========================================================
    17. DATE OF BIRTH
 ========================================================= */
-
 const dob = document.getElementById("dob");
 
 const today = new Date();
@@ -450,7 +454,6 @@ dob.max = localDate;
 /* =========================================================
    18. DECLARATION VALIDATION
 ========================================================= */
-
 const declaration = document.getElementById("declaration");
 
 function validateDeclaration() {
@@ -464,12 +467,59 @@ function validateDeclaration() {
 }
 
 /* =========================================================
-   19. FINAL REGISTRATION SUBMISSION
+   19. COLLECT REGISTRATION DATA
 ========================================================= */
+function getRegistrationData() {
+    const selectedArtForms = [
+        ...document.querySelectorAll('input[name="art_form[]"]:checked')
+    ].map(input => input.value);
 
-submitButton.addEventListener("click", () => {
-    // Validate all five sections in order.
+    return {
+        username: username.value.trim(),
+        registration_type: registrationType.value,
+        full_name: document.getElementById("fullName").value.trim(),
+        date_of_birth: dob.value,
+        blood_group: document.getElementById("bloodGroup").value,
+        contact_number: contactNumber.value.trim(),
+        whatsapp_number: whatsappNumber.value.trim(),
+        emergency_number: document.getElementById("emergencyNumber").value.trim(),
+        gender: document.getElementById("gender").value,
+        address: document.getElementById("address").value.trim(),
+        profession: profession.value,
+        other_profession: document.getElementById("otherProfession").value.trim(),
+        school_name: document.getElementById("schoolName").value.trim(),
+        school_year: document.getElementById("schoolYear").value.trim(),
+        college_name: document.getElementById("collegeName").value.trim(),
+        college_year: document.getElementById("collegeYear").value,
+        work_role: document.getElementById("workRole").value.trim(),
+        art_form: selectedArtForms,
+        interested_art_form: document.getElementById("interestedArtForm").value.trim(),
+        known_art_forms: document.getElementById("knownArtForms").value.trim(),
+        prior_experience: priorExperience.value,
+        experience_details: document.getElementById("experienceDetails").value.trim(),
+        specialisation: document.getElementById("specialisation").value.trim(),
+        previous_organization: previousOrganization.value,
+        organization_name: document.getElementById("organizationName").value.trim(),
+        other_skills: document.getElementById("otherSkills").value.trim(),
+        portfolio_link: document.getElementById("portfolioLink").value.trim(),
+        additional_information: document.getElementById("additionalInformation").value.trim(),
+        availability: document.getElementById("availability").value,
+        outreach_availability: document.getElementById("outreachAvailability").value,
+        previous_events: previousEvents.value,
+        previous_event_details: document.getElementById("previousEventDetails").value.trim(),
+        declaration: declaration.checked
+    };
+}
 
+/* =========================================================
+   20. FINAL REGISTRATION SUBMISSION
+========================================================= */
+submitButton.addEventListener("click", async event => {
+    event.preventDefault();
+
+    if (submitButton.disabled) return;
+
+    // Validate all five sections before sending anything to Supabase.
     for (let i = 0; i < sections.length; i++) {
         showStep(i);
 
@@ -477,38 +527,82 @@ submitButton.addEventListener("click", () => {
             ? validateAccount()
             : validateFields(sections[i]);
 
-        if (!valid) {
-            return;
-        }
+        if (!valid) return;
     }
-
-    // Validate declaration.
 
     if (!validateDeclaration()) {
         showStep(4);
         return;
     }
 
-    // Registration validation successful.
+    // Collect all registration details.
+    const registrationData = getRegistrationData();
 
-    sections.forEach(section => {
-        section.classList.remove("active");
-    });
+    // Keep the password separate from the registration details.
+    const userEmail = email.value.trim().toLowerCase();
+    const userPassword = password.value;
 
-    successSection.classList.add("active");
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    try {
+        const { data, error } = await supabase.auth.signUp({
+            email: userEmail,
+            password: userPassword,
+            options: {
+                data: registrationData,
+                emailRedirectTo: EMAIL_REDIRECT_URL
+            }
+        });
 
-    console.log("TEAM UNITY registration validated successfully.");
+        if (error) {
+            throw error;
+        }
+
+        if (!data.user) {
+            throw new Error("Account creation could not be confirmed. Please try again.");
+        }
+
+        // Supabase Auth creates the user.
+        // Your database trigger inserts the registration details automatically.
+        sections.forEach(section => {
+            section.classList.remove("active");
+        });
+
+        successSection.classList.add("active");
+
+        const successMessage = successSection.querySelector(".success-message");
+        const successSubmessage = successSection.querySelector(".success-submessage");
+
+        successMessage.textContent =
+            "Your registration has been submitted. Please check your email to verify your account.";
+
+        successSubmessage.textContent =
+            "We have sent an account verification link to " + userEmail +
+            ". Please verify your email to complete the account activation process.";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        console.error("TEAM UNITY registration error:", error);
+
+        alert(
+            "Registration failed: " +
+            (error.message || "An unexpected error occurred. Please try again.")
+        );
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Registration";
+        showStep(4);
+    }
 });
 
 /* =========================================================
-   20. INITIALIZE REGISTRATION
+   21. INITIALIZE REGISTRATION
 ========================================================= */
-
 updateArtFormFields();
 updateProfessionFields();
 updateExperienceFields();
