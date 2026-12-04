@@ -98,6 +98,7 @@
 
 const passwordInput = document.getElementById("password");
 const confirmPasswordInput = document.getElementById("confirmPassword");
+const passwordConditionsBox = document.getElementById("passwordConditions");
 
 const passwordRules = {
     length: /.{8,}/,
@@ -110,10 +111,11 @@ const passwordRules = {
 function validatePassword() {
     const value = passwordInput.value;
 
+    passwordConditionsBox.hidden = value.length === 0;
+
     Object.entries(passwordRules).forEach(([id, regex]) => {
         const element = document.getElementById(id);
         const valid = regex.test(value);
-
         element.style.display = valid ? "none" : "block";
     });
 
@@ -128,11 +130,10 @@ function checkPasswordMatch() {
         return;
     }
 
-    const valid = passwordInput.value === confirmPasswordInput.value;
-
-    matchElement.textContent = valid
-        ? ""
-        : "Passwords do not match";
+    matchElement.textContent =
+        passwordInput.value === confirmPasswordInput.value
+            ? ""
+            : "Passwords do not match";
 }
 
 passwordInput.addEventListener("input", validatePassword);
