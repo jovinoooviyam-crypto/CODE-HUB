@@ -728,3 +728,102 @@ button:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================ */
+/* REGISTRATION SUCCESS PAGE */
+/* ============================ */
+.registration-success {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background: var(--blue-050);
+}
+.registration-success.active {
+    display: flex;
+}
+.success-container {
+    width: 100%;
+    max-width: 520px;
+    padding: 50px 35px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.07);
+}
+.success-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e5f7ec;
+    color: #21864b;
+}
+.success-icon span {
+    font-size: 48px;
+    font-weight: 600;
+}
+.success-container h1 {
+    margin-bottom: 15px;
+    color: var(--blue-700);
+    font-size: 27px;
+    line-height: 1.3;
+}
+.success-message {
+    margin-bottom: 15px;
+    color: var(--blue-700);
+    font-size: 16px;
+    line-height: 1.7;
+}
+.success-submessage {
+    margin-bottom: 30px;
+    color: #777777;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.return-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    min-height: 48px;
+    padding: 14px 30px;
+    background-color: #20366F;
+    color: #ffffff !important;
+    border: 1px solid #20366F;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none !important;
+    opacity: 1;
+    visibility: visible;
+    position: relative;
+    z-index: 10;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+.return-login-btn:hover {
+    background-color: #172950;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+}
+
+.success-footer {
+    margin-top: 35px;
+    color: #999999;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+@media (max-width: 600px) {
+    .success-container {
+        padding: 40px 22px;
+    }
+    .success-container h1 {
+        font-size: 23px;
+    }
+}

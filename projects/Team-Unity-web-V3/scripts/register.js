@@ -201,7 +201,7 @@ function validateAvailability() {
 submitRegistration.addEventListener("click", event => {
     event.preventDefault();
     if (!validateAvailability()) return;
-    alert("Registration completed successfully!");
+    showRegistrationSuccess();
 });
 /* =========================================================
    07. INITIALIZE ALL CONDITIONAL FIELDS
@@ -215,3 +215,17 @@ updatePreviousEventsFields();
    08. INITIALIZE REGISTRATION
 ========================================================= */
 showStep(0);
+
+/* ============================ */
+/* REGISTRATION SUCCESS */
+/* ============================ */
+function showRegistrationSuccess() {
+    document.querySelectorAll(".registration-section").forEach(section => {
+        section.style.display = "none";
+    });
+    document.getElementById("registrationSuccess").classList.add("active");
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
