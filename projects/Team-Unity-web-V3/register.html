@@ -30,11 +30,11 @@
         <label for="password">Password</label>
         <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password">
         <div class="password-conditions" id="passwordConditions">
-            <p id="length" class="invalid">✗ At least 8 characters</p>
-            <p id="uppercase" class="invalid">✗ One uppercase letter (A-Z)</p>
-            <p id="lowercase" class="invalid">✗ One lowercase letter (a-z)</p>
-            <p id="number" class="invalid">✗ One number (0-9)</p>
-            <p id="special" class="invalid">✗ One special character (@#$!%&*)</p>
+            <p id="length">At least 8 characters</p>
+            <p id="uppercase">One uppercase letter (A-Z)</p>
+            <p id="lowercase">One lowercase letter (a-z)</p>
+            <p id="number">One number (0-9)</p>
+            <p id="special">One special character (@#$!%&*)</p>
         </div>
     </div>
 
@@ -95,42 +95,26 @@
 </section>
 
 <script>
+
 const passwordInput = document.getElementById("password");
 const confirmPasswordInput = document.getElementById("confirmPassword");
 
 const passwordRules = {
-    length: {
-        regex: /.{8,}/,
-        text: "At least 8 characters"
-    },
-    uppercase: {
-        regex: /[A-Z]/,
-        text: "One uppercase letter (A-Z)"
-    },
-    lowercase: {
-        regex: /[a-z]/,
-        text: "One lowercase letter (a-z)"
-    },
-    number: {
-        regex: /[0-9]/,
-        text: "One number (0-9)"
-    },
-    special: {
-        regex: /[!@#$%^&*(),.?":{}|<>]/,
-        text: "One special character (@#$!%&*)"
-    }
+    length: /.{8,}/,
+    uppercase: /[A-Z]/,
+    lowercase: /[a-z]/,
+    number: /[0-9]/,
+    special: /[!@#$%^&*(),.?":{}|<>]/
 };
 
 function validatePassword() {
     const value = passwordInput.value;
 
-    Object.entries(passwordRules).forEach(([id, rule]) => {
+    Object.entries(passwordRules).forEach(([id, regex]) => {
         const element = document.getElementById(id);
-        const valid = rule.regex.test(value);
+        const valid = regex.test(value);
 
-        element.textContent = `${valid ? "✓" : "✗"} ${rule.text}`;
-        element.classList.toggle("valid", valid);
-        element.classList.toggle("invalid", !valid);
+        element.style.display = valid ? "none" : "block";
     });
 
     checkPasswordMatch();
@@ -141,22 +125,19 @@ function checkPasswordMatch() {
 
     if (!confirmPasswordInput.value) {
         matchElement.textContent = "";
-        matchElement.classList.remove("valid", "invalid");
         return;
     }
 
     const valid = passwordInput.value === confirmPasswordInput.value;
 
     matchElement.textContent = valid
-        ? "✓ Passwords match"
-        : "✗ Passwords do not match";
-
-    matchElement.classList.toggle("valid", valid);
-    matchElement.classList.toggle("invalid", !valid);
+        ? ""
+        : "Passwords do not match";
 }
 
 passwordInput.addEventListener("input", validatePassword);
 confirmPasswordInput.addEventListener("input", checkPasswordMatch);
+
 </script>
 
     <!-- ================ -->
