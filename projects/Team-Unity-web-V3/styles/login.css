@@ -8,7 +8,7 @@
 /* BASE */
 
 .auth-page {
-    min-height: 100vh;
+    min-height: 95vh;
     background: var(--blue-050);
     overflow-x: hidden;
 }
