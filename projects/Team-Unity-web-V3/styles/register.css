@@ -286,6 +286,16 @@ textarea {
     background: white;
 }
 
+/* dropdown */
+
+strong {
+    font-weight: bolder;
+}
+
+.type-des {
+    font-size: small;
+}
+
 
 /* =========================================================
    08. TEXTAREA
@@ -827,3 +837,4 @@ button:focus-visible {
         font-size: 23px;
     }
 }
+
