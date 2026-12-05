@@ -2,7 +2,24 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const authStorage = {
+  getItem: async (key) => localStorage.getItem(key) ?? sessionStorage.getItem(key),
+  setItem: async (key, value) => {
+    // Preserve the storage chosen by Remember me on the login page.
+    if (sessionStorage.getItem(key) !== null && localStorage.getItem(key) === null) {
+      sessionStorage.setItem(key, value);
+    } else {
+      localStorage.setItem(key, value);
+    }
+  },
+  removeItem: async (key) => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+};
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 
 const $ = (selector) => document.querySelector(selector);
 const profileFields = [
