@@ -1,238 +1,203 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-// Use the same Supabase project and publishable key as scripts/register.js.
-// A publishable/anon key is intended for browser use. Never put a service_role key here.
-const SUPABASE_URL = "https://wtyqoamsuhpxhvminyil.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp";
-const LOGIN_URL = "login.html";
-
+const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const loadingScreen = document.getElementById("loadingScreen");
-const toast = document.getElementById("toast");
-let currentUser = null;
-let profile = {};
 
-const fields = [
-  "username","registration_type","full_name","date_of_birth","blood_group",
-  "contact_number","whatsapp_number","emergency_number","gender","address",
-  "profession","other_profession","school_name","school_year","college_name",
-  "college_year","work_role","interested_art_form","known_art_forms",
-  "prior_experience","experience_details","specialisation","previous_organization",
-  "organization_name","other_skills","portfolio_link","additional_information",
-  "availability","outreach_availability","previous_events","previous_event_details"
+const $ = (selector) => document.querySelector(selector);
+const profileFields = [
+  ['Full name', 'full_name'], ['Username', 'username'], ['Email', 'email'],
+  ['Date of birth', 'date_of_birth'], ['Blood group', 'blood_group'], ['Gender', 'gender'],
+  ['Contact number', 'contact_number'], ['WhatsApp number', 'whatsapp_number'],
+  ['Emergency number', 'emergency_number'], ['Address', 'address'], ['Profession', 'profession'],
+  ['Other profession', 'other_profession'], ['School', 'school_name'], ['School year', 'school_year'],
+  ['College', 'college_name'], ['College year', 'college_year'], ['Work role', 'work_role'],
+  ['Art forms', 'art_form'], ['Interested art form', 'interested_art_form'],
+  ['Known art forms', 'known_art_forms'], ['Prior experience', 'prior_experience'],
+  ['Experience details', 'experience_details'], ['Specialisation', 'specialisation'],
+  ['Previously part of an organisation', 'previous_organization'], ['Organisation name', 'organization_name'],
+  ['Other skills', 'other_skills'], ['Portfolio', 'portfolio_link'],
+  ['Additional information', 'additional_information'], ['Availability', 'availability'],
+  ['Outreach availability', 'outreach_availability'], ['Previous events', 'previous_events'],
+  ['Previous event details', 'previous_event_details'], ['Registered on', 'created_at']
 ];
+const editableFields = [
+  'full_name','date_of_birth','blood_group','gender','contact_number','whatsapp_number',
+  'emergency_number','address','profession','other_profession','school_name','school_year',
+  'college_name','college_year','work_role','interested_art_form','known_art_forms','other_skills',
+  'portfolio_link','additional_information'
+];
+let currentUser;
+let currentProfile;
 
-function notify(message, isError = false) {
-  toast.textContent = message;
-  toast.classList.toggle("error", isError);
-  toast.classList.add("show");
-  window.clearTimeout(notify.timer);
-  notify.timer = window.setTimeout(() => toast.classList.remove("show"), 3600);
+function showMessage(element, message, type = '') {
+  element.textContent = message;
+  element.className = `inline-message ${type}`.trim();
 }
-
-function text(value, fallback = "Not provided") {
-  return value !== undefined && value !== null && String(value).trim() !== ""
-    ? String(value)
-    : fallback;
+function displayValue(value) {
+  if (Array.isArray(value)) return value.length ? value.join(', ') : 'Not provided';
+  if (value === null || value === undefined || value === '') return 'Not provided';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  return String(value);
 }
-
-function safeInitials(name) {
-  return String(name || "TU").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "TU";
+function initials(name = 'Team Unity') {
+  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || 'TU';
 }
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[char]));
+function renderProfile(profile) {
+  const container = $('#profileDetails');
+  container.replaceChildren();
+  profileFields.forEach(([label, key]) => {
+    if (!(key in profile)) return;
+    const item = document.createElement('div');
+    item.className = 'detail-item';
+    const title = document.createElement('span');
+    title.textContent = label;
+    const value = document.createElement('strong');
+    value.textContent = displayValue(profile[key]);
+    item.append(title, value);
+    container.append(item);
+  });
 }
-
-function showView(name) {
-  document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
-  document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === name));
-  const activeButton = document.querySelector(`.nav-item[data-view="${name}"]`);
-  document.getElementById("breadcrumbCurrent").textContent = activeButton?.textContent.trim() || "Overview";
-  document.getElementById("sidebar").classList.remove("open");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+function fillEditForm(profile) {
+  const form = $('#profileForm');
+  editableFields.forEach(key => {
+    const field = form.elements.namedItem(key);
+    if (field) field.value = profile[key] ?? '';
+  });
 }
-
-function setFormValues(form, data) {
-  for (const [key, value] of Object.entries(data)) {
-    const control = form.elements.namedItem(key);
-    if (!control) continue;
-    if (key === "art_form" && control instanceof RadioNodeList) continue;
-    if (control instanceof RadioNodeList) continue;
-    if (control.type === "checkbox") control.checked = Boolean(value);
-    else if (control.tagName === "SELECT" && value && ![...control.options].some(option => option.value === value)) {
-      control.value = "";
-    } else {
-      control.value = value ?? "";
-    }
-  }
+function setConditionalProfessionFields() {
+  const profession = $('#profileForm').elements.profession.value;
+  const fields = {
+    School: ['school_name','school_year'], College: ['college_name','college_year'],
+    Work: ['work_role'], Others: ['other_profession']
+  };
+  const relevant = fields[profession] || [];
+  ['other_profession','school_name','school_year','college_name','college_year','work_role'].forEach(key => {
+    const field = $('#profileForm').elements.namedItem(key);
+    if (!field) return;
+    field.disabled = !relevant.includes(key);
+    if (field.disabled) field.value = '';
+  });
 }
-
-function fillCheckboxes(name, selectedValues = []) {
-  const selected = new Set(Array.isArray(selectedValues) ? selectedValues : []);
-  document.querySelectorAll(`input[name="${name}"]`).forEach(input => input.checked = selected.has(input.value));
-}
-
-function populateForms() {
-  const profileForm = document.getElementById("profileForm");
-  const artForm = document.getElementById("artForm");
-  const availabilityForm = document.getElementById("availabilityForm");
-  setFormValues(profileForm, profile);
-  setFormValues(artForm, profile);
-  setFormValues(availabilityForm, profile);
-  fillCheckboxes("art_form", profile.art_form || []);
-  document.getElementById("profileEmail").value = currentUser.email || "";
-}
-
-function renderOverview() {
-  const name = text(profile.full_name, currentUser.email?.split("@")[0] || "Member");
-  document.getElementById("welcomeName").textContent = name.split(" ")[0];
-  const initials = safeInitials(name);
-  document.getElementById("topAvatar").textContent = initials;
-  document.getElementById("statType").textContent = text(profile.registration_type, "Not added");
-  document.getElementById("registrationTypeTag").textContent = text(profile.registration_type, "Member");
-  document.getElementById("statArts").textContent = Array.isArray(profile.art_form) ? profile.art_form.length : 0;
-
-  const verified = Boolean(currentUser.email_confirmed_at);
-  document.getElementById("statEmail").textContent = verified ? "Verified" : "Unverified";
-  const status = document.getElementById("verificationStatus");
-  status.textContent = verified ? "Email verified" : "Not verified";
-  status.classList.toggle("unverified", !verified);
-  document.getElementById("accountEmail").textContent = currentUser.email || "No email available";
-
-  const overviewItems = [
-    ["Full name", profile.full_name],
-    ["Username", profile.username],
-    ["Contact number", profile.contact_number],
-    ["Profession", profile.profession],
-    ["Date of birth", profile.date_of_birth],
-    ["Blood group", profile.blood_group]
-  ];
-  document.getElementById("overviewDetails").innerHTML = overviewItems.map(([label, value]) =>
-    `<div class="detail-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(text(value))}</strong></div>`
-  ).join("");
-
-  const arts = Array.isArray(profile.art_form) ? profile.art_form : [];
-  document.getElementById("overviewArts").innerHTML = arts.length
-    ? arts.map(art => `<span class="interest-chip">${escapeHTML(art)}</span>`).join("")
-    : '<span class="empty-note">No art forms added yet.</span>';
-  document.getElementById("overviewAvailability").textContent = text(profile.availability);
-}
-
-async function loadMember() {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) {
-    window.location.replace(LOGIN_URL);
+async function loadDashboard() {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) {
+    window.location.replace('login.html');
     return;
   }
-  currentUser = data.user;
-  profile = { ...(currentUser.user_metadata || {}) };
-  populateForms();
-  renderOverview();
-  loadingScreen.classList.add("hidden");
-}
-
-async function saveMetadata(form, extra = {}) {
-  const submitButton = form.querySelector('button[type="submit"]');
-  const originalLabel = submitButton.textContent;
-  submitButton.disabled = true;
-  submitButton.textContent = "Saving…";
-
-  try {
-    const updates = {};
-    for (const key of fields) {
-      const control = form.elements.namedItem(key);
-      if (!control || control instanceof RadioNodeList) continue;
-      if (control.type === "checkbox") updates[key] = control.checked;
-      else updates[key] = control.value.trim();
-    }
-    Object.assign(updates, extra);
-
-    // Keep all existing metadata keys (including any fields added later).
-    const mergedMetadata = { ...(currentUser.user_metadata || {}), ...updates };
-    const { data, error } = await supabase.auth.updateUser({ data: mergedMetadata });
-    if (error) throw error;
-
-    currentUser = data.user;
-    profile = { ...(currentUser.user_metadata || {}) };
-    populateForms();
-    renderOverview();
-    notify("Your profile has been updated successfully.");
-  } catch (error) {
-    console.error("Profile update failed:", error);
-    notify(error.message || "Could not save your changes. Please try again.", true);
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = originalLabel;
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user) {
+    await supabase.auth.signOut();
+    window.location.replace('login.html');
+    return;
   }
+  currentUser = user;
+  const { data, error } = await supabase.from('registrations').select('*').eq('user_id', user.id).single();
+  if (error) {
+    if (error.code === 'PGRST116') throw new Error('Your account is signed in, but its member registration was not found. Please contact TEAM UNITY support.');
+    throw error;
+  }
+  currentProfile = data;
+  const name = data.full_name || user.email || 'Member';
+  $('#welcomeTitle').textContent = `Welcome back, ${name.split(' ')[0]}`;
+  $('#sidebarName').textContent = name;
+  $('#sidebarRole').textContent = (data.registration_type || 'Member').toUpperCase();
+  $('#sidebarAvatar').textContent = initials(name);
+  $('#statType').textContent = data.registration_type || 'Member';
+  $('#statSince').textContent = data.created_at ? new Date(data.created_at).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '—';
+  renderProfile(data);
+  fillEditForm(data);
+  setConditionalProfessionFields();
 }
 
-document.querySelectorAll(".nav-item").forEach(button => {
-  button.addEventListener("click", () => showView(button.dataset.view));
+$('#editProfileButton').addEventListener('click', () => {
+  $('#profileDetails').hidden = true;
+  $('#profileForm').hidden = false;
+  $('#editProfileButton').hidden = true;
+  showMessage($('#profileMessage'), '');
 });
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => showView(button.dataset.go));
+$('#cancelEditButton').addEventListener('click', () => {
+  fillEditForm(currentProfile);
+  setConditionalProfessionFields();
+  $('#profileForm').hidden = true;
+  $('#profileDetails').hidden = false;
+  $('#editProfileButton').hidden = false;
 });
-document.getElementById("mobileMenu").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.toggle("open");
-});
-
-document.getElementById("profileForm").addEventListener("submit", event => {
-  event.preventDefault();
-  if (!event.currentTarget.reportValidity()) return;
-  saveMetadata(event.currentTarget);
-});
-document.getElementById("artForm").addEventListener("submit", event => {
-  event.preventDefault();
-  const selectedArts = [...document.querySelectorAll('input[name="art_form"]:checked')].map(input => input.value);
-  saveMetadata(event.currentTarget, { art_form: selectedArts });
-});
-document.getElementById("availabilityForm").addEventListener("submit", event => {
-  event.preventDefault();
-  saveMetadata(event.currentTarget);
-});
-
-document.getElementById("passwordForm").addEventListener("submit", async event => {
+$('#profileForm').elements.profession.addEventListener('change', setConditionalProfessionFields);
+$('#profileForm').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
-  const newPassword = form.elements.new_password.value;
-  const confirmPassword = form.elements.confirm_password.value;
-  if (newPassword.length < 8) return notify("Your new password must contain at least 8 characters.", true);
-  if (newPassword !== confirmPassword) return notify("The passwords do not match.", true);
-
-  const button = form.querySelector("button");
+  const button = $('#saveProfileButton');
+  if (!form.reportValidity()) return;
+  const updates = { other_profession: null, school_name: null, school_year: null, college_name: null, college_year: null, work_role: null };
+  editableFields.forEach(key => {
+    const field = form.elements.namedItem(key);
+    if (field && !field.disabled) updates[key] = field.value.trim() || null;
+  });
+  for (const key of ['contact_number','whatsapp_number','emergency_number']) {
+    if (updates[key] && !/^\d{10}$/.test(updates[key])) {
+      showMessage($('#profileMessage'), 'Phone numbers must contain exactly 10 digits.', 'error');
+      return;
+    }
+  }
+  if (updates.profession === 'School' && (!updates.school_name || !updates.school_year)) return showMessage($('#profileMessage'), 'Enter your school name and school year.', 'error');
+  if (updates.profession === 'College' && (!updates.college_name || !updates.college_year)) return showMessage($('#profileMessage'), 'Enter your college name and college year.', 'error');
+  if (updates.profession === 'Work' && !updates.work_role) return showMessage($('#profileMessage'), 'Enter your work role.', 'error');
+  if (updates.profession === 'Others' && !updates.other_profession) return showMessage($('#profileMessage'), 'Enter your profession.', 'error');
   button.disabled = true;
-  button.textContent = "Updating…";
+  button.textContent = 'Saving…';
   try {
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const { data, error } = await supabase.from('registrations').update(updates).eq('user_id', currentUser.id).select('*').single();
     if (error) throw error;
-    form.reset();
-    notify("Your password has been updated.");
+    currentProfile = data;
+    renderProfile(data);
+    $('#profileForm').hidden = true;
+    $('#profileDetails').hidden = false;
+    $('#editProfileButton').hidden = false;
+    showMessage($('#profileMessage'), 'Your profile has been updated.', 'success');
   } catch (error) {
-    notify(error.message || "Could not update password.", true);
+    showMessage($('#profileMessage'), error.message || 'Could not save your profile. Please try again.', 'error');
   } finally {
     button.disabled = false;
-    button.textContent = "Update password";
+    button.textContent = 'Save changes';
   }
 });
 
-async function logout() {
-  const { error } = await supabase.auth.signOut();
-  if (error) return notify(error.message, true);
-  window.location.replace(LOGIN_URL);
-}
-document.getElementById("logoutButton").addEventListener("click", logout);
-document.getElementById("logoutButtonSecondary").addEventListener("click", logout);
-
-document.getElementById("year").textContent = new Date().getFullYear();
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) window.location.replace(LOGIN_URL);
+$('#passwordForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const password = form.elements.new_password.value;
+  const confirm = form.elements.confirm_password.value;
+  if (password.length < 8) return showMessage($('#passwordMessage'), 'Password must contain at least 8 characters.', 'error');
+  if (password !== confirm) return showMessage($('#passwordMessage'), 'The passwords do not match.', 'error');
+  const button = $('#changePasswordButton');
+  button.disabled = true;
+  button.textContent = 'Updating…';
+  const { error } = await supabase.auth.updateUser({ password });
+  button.disabled = false;
+  button.textContent = 'Update password';
+  if (error) return showMessage($('#passwordMessage'), error.message, 'error');
+  form.reset();
+  showMessage($('#passwordMessage'), 'Password updated successfully.', 'success');
 });
 
-loadMember().catch(error => {
-  console.error("Dashboard initialization failed:", error);
-  notify("Unable to load your dashboard. Please sign in again.", true);
-  loadingScreen.classList.add("hidden");
+$('#logoutButton').addEventListener('click', async () => {
+  const button = $('#logoutButton');
+  button.disabled = true;
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    button.disabled = false;
+    alert(`Could not log out: ${error.message}`);
+    return;
+  }
+  window.location.replace('login.html');
+});
+$('#currentYear').textContent = new Date().getFullYear();
+
+loadDashboard().catch(error => {
+  console.error('Dashboard load error:', error);
+  const content = $('#profileDetails');
+  content.textContent = error.message || 'Unable to load your dashboard. Please sign in again.';
+  content.className = 'loading-text';
 });
