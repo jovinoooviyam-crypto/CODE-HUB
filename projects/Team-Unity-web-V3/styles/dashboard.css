@@ -56,9 +56,6 @@
     width: 46px;
     height: 46px;
 
-    display: grid;
-    place-items: center;
-
     border-radius: 12px;
 
     background: var(--yellow);
