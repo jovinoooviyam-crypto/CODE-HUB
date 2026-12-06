@@ -1,330 +1,930 @@
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
+
 const authStorage = {
-  getItem: async (key) => localStorage.getItem(key) ?? sessionStorage.getItem(key),
-  setItem: async (key, value) => {
-    // Preserve the storage chosen by Remember me on the login page.
-    if (sessionStorage.getItem(key) !== null && localStorage.getItem(key) === null) {
-      sessionStorage.setItem(key, value);
-    } else {
-      localStorage.setItem(key, value);
+    getItem: async (key) =>
+        localStorage.getItem(key) ?? sessionStorage.getItem(key),
+
+    setItem: async (key, value) => {
+        // Preserve the storage chosen by Remember me.
+        if (
+            sessionStorage.getItem(key) !== null &&
+            localStorage.getItem(key) === null
+        ) {
+            sessionStorage.setItem(key, value);
+        } else {
+            localStorage.setItem(key, value);
+        }
+    },
+
+    removeItem: async (key) => {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
     }
-  },
-  removeItem: async (key) => {
-    localStorage.removeItem(key);
-    sessionStorage.removeItem(key);
-  }
 };
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+        auth: {
+            storage: authStorage,
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
 
 const $ = (selector) => document.querySelector(selector);
+
+
+// ==========================================
+// PROFILE FIELDS
+// ==========================================
+
 const profileFields = [
-  ['Full name', 'full_name'], ['Username', 'username'], ['Email', 'email'],
-  ['Date of birth', 'date_of_birth'], ['Blood group', 'blood_group'], ['Gender', 'gender'],
-  ['Contact number', 'contact_number'], ['WhatsApp number', 'whatsapp_number'],
-  ['Emergency number', 'emergency_number'], ['Address', 'address'], ['Profession', 'profession'],
-  ['Other profession', 'other_profession'], ['School', 'school_name'], ['School year', 'school_year'],
-  ['College', 'college_name'], ['College year', 'college_year'], ['Work role', 'work_role'],
-  ['Art forms', 'art_form'], ['Interested art form', 'interested_art_form'],
-  ['Known art forms', 'known_art_forms'], ['Prior experience', 'prior_experience'],
-  ['Experience details', 'experience_details'], ['Specialisation', 'specialisation'],
-  ['Previously part of an organisation', 'previous_organization'], ['Organisation name', 'organization_name'],
-  ['Other skills', 'other_skills'], ['Portfolio', 'portfolio_link'],
-  ['Additional information', 'additional_information'], ['Availability', 'availability'],
-  ['Outreach availability', 'outreach_availability'], ['Previous events', 'previous_events'],
-  ['Previous event details', 'previous_event_details'], ['Registered on', 'created_at']
+    ['Full name', 'full_name'],
+    ['Username', 'username'],
+    ['Email', 'email'],
+    ['Date of birth', 'date_of_birth'],
+    ['Blood group', 'blood_group'],
+    ['Gender', 'gender'],
+    ['Contact number', 'contact_number'],
+    ['WhatsApp number', 'whatsapp_number'],
+    ['Emergency number', 'emergency_number'],
+    ['Address', 'address'],
+    ['Profession', 'profession'],
+    ['Other profession', 'other_profession'],
+    ['School', 'school_name'],
+    ['School year', 'school_year'],
+    ['College', 'college_name'],
+    ['College year', 'college_year'],
+    ['Work role', 'work_role'],
+    ['Art forms', 'art_form'],
+    ['Interested art form', 'interested_art_form'],
+    ['Known art forms', 'known_art_forms'],
+    ['Prior experience', 'prior_experience'],
+    ['Experience details', 'experience_details'],
+    ['Specialisation', 'specialisation'],
+    ['Previously part of an organisation', 'previous_organization'],
+    ['Organisation name', 'organization_name'],
+    ['Other skills', 'other_skills'],
+    ['Portfolio', 'portfolio_link'],
+    ['Additional information', 'additional_information'],
+    ['Availability', 'availability'],
+    ['Outreach availability', 'outreach_availability'],
+    ['Previous events', 'previous_events'],
+    ['Previous event details', 'previous_event_details'],
+    ['Registered on', 'created_at']
 ];
+
 const editableFields = [
-  'full_name','date_of_birth','blood_group','gender','contact_number','whatsapp_number',
-  'emergency_number','address','profession','other_profession','school_name','school_year',
-  'college_name','college_year','work_role','interested_art_form','known_art_forms','other_skills',
-  'portfolio_link','additional_information'
+    'full_name',
+    'date_of_birth',
+    'blood_group',
+    'gender',
+    'contact_number',
+    'whatsapp_number',
+    'emergency_number',
+    'address',
+    'profession',
+    'other_profession',
+    'school_name',
+    'school_year',
+    'college_name',
+    'college_year',
+    'work_role',
+    'interested_art_form',
+    'known_art_forms',
+    'other_skills',
+    'portfolio_link',
+    'additional_information'
 ];
+
 let currentUser;
 let currentProfile;
 
+
+// ==========================================
+// GENERAL HELPERS
+// ==========================================
+
 function showMessage(element, message, type = '') {
-  element.textContent = message;
-  element.className = `inline-message ${type}`.trim();
-}
-function displayValue(value) {
-  if (Array.isArray(value)) return value.length ? value.join(', ') : 'Not provided';
-  if (value === null || value === undefined || value === '') return 'Not provided';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  return String(value);
-}
-function initials(name = 'Team Unity') {
-  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || 'TU';
-}
-function setAvatarInitials(name) {
-  const avatar = $('#sidebarAvatar');
-  avatar.textContent = initials(name);
+    element.textContent = message;
+    element.className = `inline-message ${type}`.trim();
 }
 
-async function loadProfilePhoto(user) {
-  const path = user.user_metadata?.profile_photo_path;
-  if (!path) {
-    showPhotoPreview(null);
-    return;
-  }
-  const { data, error } = await supabase.storage.from('profile-photos').createSignedUrl(path, 60 * 60);
-  if (error) {
-    console.warn('Could not load profile photo:', error.message);
-    showPhotoPreview(null);
-    return;
-  }
-  showPhotoPreview(data.signedUrl);
+function displayValue(value) {
+    if (Array.isArray(value)) {
+        return value.length ? value.join(', ') : 'Not provided';
+    }
+
+    if (value === null || value === undefined || value === '') {
+        return 'Not provided';
+    }
+
+    if (typeof value === 'boolean') {
+        return value ? 'Yes' : 'No';
+    }
+
+    return String(value);
 }
+
+function initials(name = 'Team Unity') {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || '')
+        .join('') || 'TU';
+}
+
+
+// ==========================================
+// DEFAULT PROFILE AVATAR
+// ==========================================
+
+function setDefaultSidebarAvatar() {
+    const avatar = $('#sidebarAvatar');
+
+    avatar.replaceChildren();
+
+    const icon = document.createElement('i');
+
+    icon.className = 'bx bx-user-circle';
+    icon.setAttribute('aria-hidden', 'true');
+
+    avatar.appendChild(icon);
+}
+
+
+// ==========================================
+// PROFILE PHOTO DISPLAY
+// ==========================================
 
 function showPhotoPreview(url) {
-  const preview = $('#profilePhotoPreview');
-  const initialsNode = $('#profilePhotoInitials');
-  const removeButton = $('#removePhotoButton');
-  const sidebarAvatar = $('#sidebarAvatar');
-  if (url) {
-    preview.src = url;
-    preview.hidden = false;
-    initialsNode.hidden = true;
-    sidebarAvatar.innerHTML = '';
-    const sideImage = document.createElement('img');
-    sideImage.src = url;
-    sideImage.alt = '';
-    sidebarAvatar.append(sideImage);
-    removeButton.hidden = false;
-  } else {
-    preview.removeAttribute('src');
-    preview.hidden = true;
-    initialsNode.hidden = false;
-    sidebarAvatar.textContent = initials(currentProfile?.full_name || 'Team Unity');
-    removeButton.hidden = true;
-  }
+
+    const preview = $('#profilePhotoPreview');
+    const defaultIcon = $('#defaultProfileIcon');
+    const removeButton = $('#removePhotoButton');
+    const sidebarAvatar = $('#sidebarAvatar');
+
+    if (url) {
+
+        // Display uploaded profile photo.
+
+        preview.src = url;
+        preview.hidden = false;
+
+        if (defaultIcon) {
+            defaultIcon.hidden = true;
+        }
+
+        // Update sidebar avatar.
+
+        sidebarAvatar.replaceChildren();
+
+        const sideImage = document.createElement('img');
+
+        sideImage.src = url;
+        sideImage.alt = 'Profile photo';
+
+        sidebarAvatar.appendChild(sideImage);
+
+        removeButton.hidden = false;
+
+    } else {
+
+        // Display default Boxicons avatar.
+
+        preview.removeAttribute('src');
+        preview.hidden = true;
+
+        if (defaultIcon) {
+            defaultIcon.hidden = false;
+        }
+
+        // Restore sidebar default icon.
+
+        setDefaultSidebarAvatar();
+
+        removeButton.hidden = true;
+    }
 }
+
+
+// ==========================================
+// LOAD PROFILE PHOTO
+// ==========================================
+
+async function loadProfilePhoto(user) {
+
+    const path = user.user_metadata?.profile_photo_path;
+
+    if (!path) {
+        showPhotoPreview(null);
+        return;
+    }
+
+    const {
+        data,
+        error
+    } = await supabase.storage
+        .from('profile-photos')
+        .createSignedUrl(path, 60 * 60);
+
+    if (error) {
+        console.warn(
+            'Could not load profile photo:',
+            error.message
+        );
+
+        showPhotoPreview(null);
+        return;
+    }
+
+    showPhotoPreview(data.signedUrl);
+}
+
+
+// ==========================================
+// UPLOAD PROFILE PHOTO
+// ==========================================
 
 async function uploadProfilePhoto(file) {
-  if (!file) return;
-  const message = $('#photoMessage');
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    return showMessage(message, 'Choose a JPG, PNG or WEBP image.', 'error');
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    return showMessage(message, 'Your photo must be smaller than 5 MB.', 'error');
-  }
-  const button = document.querySelector('.upload-photo-button');
-  button.textContent = 'Uploading…';
-  button.style.pointerEvents = 'none';
-  try {
-    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
-    const path = `${currentUser.id}/${Date.now()}.${extension}`;
-    const { error: uploadError } = await supabase.storage
-      .from('profile-photos')
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (uploadError) throw uploadError;
 
-    const { data: updated, error: updateError } = await supabase.auth.updateUser({
-      data: { profile_photo_path: path }
-    });
-    if (updateError) {
-      await supabase.storage.from('profile-photos').remove([path]);
-      throw updateError;
+    if (!file) return;
+
+    const message = $('#photoMessage');
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        return showMessage(
+            message,
+            'Choose a JPG, PNG or WEBP image.',
+            'error'
+        );
     }
-    currentUser = updated.user;
-    await loadProfilePhoto(currentUser);
-    showMessage(message, 'Profile photo updated successfully.', 'success');
-  } catch (error) {
-    showMessage(message, error.message || 'Could not upload your photo.', 'error');
-  } finally {
-    button.textContent = 'Upload photo';
-    button.style.pointerEvents = '';
-    $('#profilePhotoInput').value = '';
-  }
+
+    if (file.size > 5 * 1024 * 1024) {
+        return showMessage(
+            message,
+            'Your photo must be smaller than 5 MB.',
+            'error'
+        );
+    }
+
+    const button = document.querySelector('.upload-photo-button');
+
+    button.disabled = true;
+    button.textContent = 'Uploading…';
+
+    try {
+
+        const extension =
+            file.type === 'image/jpeg'
+                ? 'jpg'
+                : file.type.split('/')[1];
+
+        const path = `${currentUser.id}/${Date.now()}.${extension}`;
+
+        const {
+            error: uploadError
+        } = await supabase.storage
+            .from('profile-photos')
+            .upload(path, file, {
+                contentType: file.type,
+                upsert: false
+            });
+
+        if (uploadError) throw uploadError;
+
+        // Save photo path in authenticated user metadata.
+
+        const {
+            data: updated,
+            error: updateError
+        } = await supabase.auth.updateUser({
+            data: {
+                profile_photo_path: path
+            }
+        });
+
+        if (updateError) {
+
+            await supabase.storage
+                .from('profile-photos')
+                .remove([path]);
+
+            throw updateError;
+        }
+
+        currentUser = updated.user;
+
+        // Load the new photo.
+
+        await loadProfilePhoto(currentUser);
+
+        showMessage(
+            message,
+            'Profile photo updated successfully.',
+            'success'
+        );
+
+    } catch (error) {
+
+        showMessage(
+            message,
+            error.message || 'Could not upload your photo.',
+            'error'
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Upload photo';
+
+        $('#profilePhotoInput').value = '';
+    }
 }
+
+
+// ==========================================
+// REMOVE PROFILE PHOTO
+// ==========================================
 
 async function removeProfilePhoto() {
-  const path = currentUser.user_metadata?.profile_photo_path;
-  if (!path) return;
-  const button = $('#removePhotoButton');
-  button.disabled = true;
-  try {
-    const { data: updated, error } = await supabase.auth.updateUser({
-      data: { profile_photo_path: null }
-    });
-    if (error) throw error;
-    currentUser = updated.user;
-    showPhotoPreview(null);
-    await supabase.storage.from('profile-photos').remove([path]);
-    showMessage($('#photoMessage'), 'Profile photo removed.', 'success');
-  } catch (error) {
-    showMessage($('#photoMessage'), error.message || 'Could not remove your photo.', 'error');
-  } finally {
-    button.disabled = false;
-  }
+
+    const path = currentUser.user_metadata?.profile_photo_path;
+
+    if (!path) return;
+
+    const button = $('#removePhotoButton');
+
+    button.disabled = true;
+
+    try {
+
+        const {
+            data: updated,
+            error
+        } = await supabase.auth.updateUser({
+            data: {
+                profile_photo_path: null
+            }
+        });
+
+        if (error) throw error;
+
+        currentUser = updated.user;
+
+        // Immediately restore default avatar.
+
+        showPhotoPreview(null);
+
+        const {
+            error: deleteError
+        } = await supabase.storage
+            .from('profile-photos')
+            .remove([path]);
+
+        if (deleteError) {
+            console.warn(
+                'Photo metadata was cleared, but storage cleanup failed:',
+                deleteError.message
+            );
+        }
+
+        showMessage(
+            $('#photoMessage'),
+            'Profile photo removed.',
+            'success'
+        );
+
+    } catch (error) {
+
+        showMessage(
+            $('#photoMessage'),
+            error.message || 'Could not remove your photo.',
+            'error'
+        );
+
+    } finally {
+
+        button.disabled = false;
+    }
 }
+
+
+// ==========================================
+// RENDER PROFILE DETAILS
+// ==========================================
 
 function renderProfile(profile) {
-  const container = $('#profileDetails');
-  container.replaceChildren();
-  profileFields.forEach(([label, key]) => {
-    if (!(key in profile)) return;
-    const item = document.createElement('div');
-    item.className = 'detail-item';
-    const title = document.createElement('span');
-    title.textContent = label;
-    const value = document.createElement('strong');
-    value.textContent = displayValue(profile[key]);
-    item.append(title, value);
-    container.append(item);
-  });
+
+    const container = $('#profileDetails');
+
+    container.replaceChildren();
+
+    profileFields.forEach(([label, key]) => {
+
+        if (!(key in profile)) return;
+
+        const item = document.createElement('div');
+
+        item.className = 'detail-item';
+
+        const title = document.createElement('span');
+
+        title.textContent = label;
+
+        const value = document.createElement('strong');
+
+        value.textContent = displayValue(profile[key]);
+
+        item.append(title, value);
+
+        container.append(item);
+    });
 }
+
+
+// ==========================================
+// EDIT PROFILE FORM
+// ==========================================
+
 function fillEditForm(profile) {
-  const form = $('#profileForm');
-  editableFields.forEach(key => {
-    const field = form.elements.namedItem(key);
-    if (field) field.value = profile[key] ?? '';
-  });
+
+    const form = $('#profileForm');
+
+    editableFields.forEach(key => {
+
+        const field = form.elements.namedItem(key);
+
+        if (field) {
+            field.value = profile[key] ?? '';
+        }
+    });
 }
+
+
 function setConditionalProfessionFields() {
-  const profession = $('#profileForm').elements.profession.value;
-  const fields = {
-    School: ['school_name','school_year'], College: ['college_name','college_year'],
-    Work: ['work_role'], Others: ['other_profession']
-  };
-  const relevant = fields[profession] || [];
-  ['other_profession','school_name','school_year','college_name','college_year','work_role'].forEach(key => {
-    const field = $('#profileForm').elements.namedItem(key);
-    if (!field) return;
-    field.disabled = !relevant.includes(key);
-    if (field.disabled) field.value = '';
-  });
+
+    const profession = $('#profileForm').elements.profession.value;
+
+    const fields = {
+        School: ['school_name', 'school_year'],
+        College: ['college_name', 'college_year'],
+        Work: ['work_role'],
+        Others: ['other_profession']
+    };
+
+    const relevant = fields[profession] || [];
+
+    [
+        'other_profession',
+        'school_name',
+        'school_year',
+        'college_name',
+        'college_year',
+        'work_role'
+    ].forEach(key => {
+
+        const field = $('#profileForm').elements.namedItem(key);
+
+        if (!field) return;
+
+        field.disabled = !relevant.includes(key);
+
+        if (field.disabled) {
+            field.value = '';
+        }
+    });
 }
+
+
+// ==========================================
+// LOAD DASHBOARD
+// ==========================================
+
 async function loadDashboard() {
-  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  if (!session) {
-    window.location.replace('login.html');
-    return;
-  }
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) {
-    await supabase.auth.signOut();
-    window.location.replace('login.html');
-    return;
-  }
-  currentUser = user;
-  const { data, error } = await supabase.from('registrations').select('*').eq('user_id', user.id).single();
-  if (error) {
-    if (error.code === 'PGRST116') throw new Error('Your account is signed in, but its member registration was not found. Please contact TEAM UNITY support.');
-    throw error;
-  }
-  currentProfile = data;
-  const name = data.full_name || user.email || 'Member';
-  $('#welcomeTitle').textContent = `Welcome back, ${name.split(' ')[0]}`;
-  $('#sidebarName').textContent = name;
-  $('#sidebarRole').textContent = (data.registration_type || 'Member').toUpperCase();
-  setAvatarInitials(name);
-  await loadProfilePhoto(user);
-  $('#statType').textContent = data.registration_type || 'Member';
-  $('#statSince').textContent = data.created_at ? new Date(data.created_at).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '—';
-  renderProfile(data);
-  fillEditForm(data);
-  setConditionalProfessionFields();
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+        window.location.replace('login.html');
+        return;
+    }
+
+    const {
+        data: { user },
+        error: userError
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+
+        await supabase.auth.signOut();
+
+        window.location.replace('login.html');
+
+        return;
+    }
+
+    currentUser = user;
+
+    const {
+        data,
+        error
+    } = await supabase
+        .from('registrations')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+    if (error) {
+
+        if (error.code === 'PGRST116') {
+            throw new Error(
+                'Your account is signed in, but its member registration was not found. Please contact TEAM UNITY support.'
+            );
+        }
+
+        throw error;
+    }
+
+    currentProfile = data;
+
+    const name = data.full_name || user.email || 'Member';
+
+    $('#welcomeTitle').textContent =
+        `Welcome back, ${name.split(' ')[0]}`;
+
+    $('#sidebarName').textContent = name;
+
+    $('#sidebarRole').textContent =
+        (data.registration_type || 'Member').toUpperCase();
+
+    // Set the default avatar before loading the uploaded photo.
+
+    setDefaultSidebarAvatar();
+
+    // Load uploaded photo or retain default Boxicons icon.
+
+    await loadProfilePhoto(user);
+
+    $('#statType').textContent =
+        data.registration_type || 'Member';
+
+    $('#statSince').textContent =
+        data.created_at
+            ? new Date(data.created_at).toLocaleDateString(
+                undefined,
+                {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                }
+            )
+            : '—';
+
+    renderProfile(data);
+
+    fillEditForm(data);
+
+    setConditionalProfessionFields();
 }
+
+
+// ==========================================
+// PROFILE PHOTO EVENTS
+// ==========================================
 
 $('#profilePhotoInput').addEventListener('change', event => {
-  uploadProfilePhoto(event.target.files?.[0]);
+
+    uploadProfilePhoto(event.target.files?.[0]);
+
 });
+
 $('#removePhotoButton').addEventListener('click', removeProfilePhoto);
 
+
+// ==========================================
+// EDIT PROFILE EVENTS
+// ==========================================
+
 $('#editProfileButton').addEventListener('click', () => {
-  $('#profileDetails').hidden = true;
-  $('#profileForm').hidden = false;
-  $('#editProfileButton').hidden = true;
-  showMessage($('#profileMessage'), '');
+
+    $('#profileDetails').hidden = true;
+
+    $('#profileForm').hidden = false;
+
+    $('#editProfileButton').hidden = true;
+
+    showMessage($('#profileMessage'), '');
+
 });
+
+
 $('#cancelEditButton').addEventListener('click', () => {
-  fillEditForm(currentProfile);
-  setConditionalProfessionFields();
-  $('#profileForm').hidden = true;
-  $('#profileDetails').hidden = false;
-  $('#editProfileButton').hidden = false;
-});
-$('#profileForm').elements.profession.addEventListener('change', setConditionalProfessionFields);
-$('#profileForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const button = $('#saveProfileButton');
-  if (!form.reportValidity()) return;
-  const updates = { other_profession: null, school_name: null, school_year: null, college_name: null, college_year: null, work_role: null };
-  editableFields.forEach(key => {
-    const field = form.elements.namedItem(key);
-    if (field && !field.disabled) updates[key] = field.value.trim() || null;
-  });
-  for (const key of ['contact_number','whatsapp_number','emergency_number']) {
-    if (updates[key] && !/^\d{10}$/.test(updates[key])) {
-      showMessage($('#profileMessage'), 'Phone numbers must contain exactly 10 digits.', 'error');
-      return;
-    }
-  }
-  if (updates.profession === 'School' && (!updates.school_name || !updates.school_year)) return showMessage($('#profileMessage'), 'Enter your school name and school year.', 'error');
-  if (updates.profession === 'College' && (!updates.college_name || !updates.college_year)) return showMessage($('#profileMessage'), 'Enter your college name and college year.', 'error');
-  if (updates.profession === 'Work' && !updates.work_role) return showMessage($('#profileMessage'), 'Enter your work role.', 'error');
-  if (updates.profession === 'Others' && !updates.other_profession) return showMessage($('#profileMessage'), 'Enter your profession.', 'error');
-  button.disabled = true;
-  button.textContent = 'Saving…';
-  try {
-    const { data, error } = await supabase.from('registrations').update(updates).eq('user_id', currentUser.id).select('*').single();
-    if (error) throw error;
-    currentProfile = data;
-    renderProfile(data);
+
+    fillEditForm(currentProfile);
+
+    setConditionalProfessionFields();
+
     $('#profileForm').hidden = true;
+
     $('#profileDetails').hidden = false;
+
     $('#editProfileButton').hidden = false;
-    showMessage($('#profileMessage'), 'Your profile has been updated.', 'success');
-  } catch (error) {
-    showMessage($('#profileMessage'), error.message || 'Could not save your profile. Please try again.', 'error');
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Save changes';
-  }
+
 });
+
+
+$('#profileForm')
+    .elements.profession
+    .addEventListener('change', setConditionalProfessionFields);
+
+
+// ==========================================
+// SAVE PROFILE CHANGES
+// ==========================================
+
+$('#profileForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const button = $('#saveProfileButton');
+
+    if (!form.reportValidity()) return;
+
+    const updates = {
+        other_profession: null,
+        school_name: null,
+        school_year: null,
+        college_name: null,
+        college_year: null,
+        work_role: null
+    };
+
+    editableFields.forEach(key => {
+
+        const field = form.elements.namedItem(key);
+
+        if (field && !field.disabled) {
+            updates[key] = field.value.trim() || null;
+        }
+    });
+
+    // Validate phone numbers.
+
+    for (const key of [
+        'contact_number',
+        'whatsapp_number',
+        'emergency_number'
+    ]) {
+
+        if (
+            updates[key] &&
+            !/^\d{10}$/.test(updates[key])
+        ) {
+
+            showMessage(
+                $('#profileMessage'),
+                'Phone numbers must contain exactly 10 digits.',
+                'error'
+            );
+
+            return;
+        }
+    }
+
+    // Validate profession-specific fields.
+
+    if (
+        updates.profession === 'School' &&
+        (!updates.school_name || !updates.school_year)
+    ) {
+
+        return showMessage(
+            $('#profileMessage'),
+            'Enter your school name and school year.',
+            'error'
+        );
+    }
+
+    if (
+        updates.profession === 'College' &&
+        (!updates.college_name || !updates.college_year)
+    ) {
+
+        return showMessage(
+            $('#profileMessage'),
+            'Enter your college name and college year.',
+            'error'
+        );
+    }
+
+    if (
+        updates.profession === 'Work' &&
+        !updates.work_role
+    ) {
+
+        return showMessage(
+            $('#profileMessage'),
+            'Enter your work role.',
+            'error'
+        );
+    }
+
+    if (
+        updates.profession === 'Others' &&
+        !updates.other_profession
+    ) {
+
+        return showMessage(
+            $('#profileMessage'),
+            'Enter your profession.',
+            'error'
+        );
+    }
+
+    button.disabled = true;
+
+    button.textContent = 'Saving…';
+
+    try {
+
+        const {
+            data,
+            error
+        } = await supabase
+            .from('registrations')
+            .update(updates)
+            .eq('user_id', currentUser.id)
+            .select('*')
+            .single();
+
+        if (error) throw error;
+
+        currentProfile = data;
+
+        renderProfile(data);
+
+        $('#profileForm').hidden = true;
+
+        $('#profileDetails').hidden = false;
+
+        $('#editProfileButton').hidden = false;
+
+        showMessage(
+            $('#profileMessage'),
+            'Your profile has been updated.',
+            'success'
+        );
+
+    } catch (error) {
+
+        showMessage(
+            $('#profileMessage'),
+            error.message ||
+                'Could not save your profile. Please try again.',
+            'error'
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = 'Save changes';
+    }
+});
+
+
+// ==========================================
+// CHANGE PASSWORD
+// ==========================================
 
 $('#passwordForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const password = form.elements.new_password.value;
-  const confirm = form.elements.confirm_password.value;
-  if (password.length < 8) return showMessage($('#passwordMessage'), 'Password must contain at least 8 characters.', 'error');
-  if (password !== confirm) return showMessage($('#passwordMessage'), 'The passwords do not match.', 'error');
-  const button = $('#changePasswordButton');
-  button.disabled = true;
-  button.textContent = 'Updating…';
-  const { error } = await supabase.auth.updateUser({ password });
-  button.disabled = false;
-  button.textContent = 'Update password';
-  if (error) return showMessage($('#passwordMessage'), error.message, 'error');
-  form.reset();
-  showMessage($('#passwordMessage'), 'Password updated successfully.', 'success');
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const password = form.elements.new_password.value;
+
+    const confirm = form.elements.confirm_password.value;
+
+    if (password.length < 8) {
+
+        return showMessage(
+            $('#passwordMessage'),
+            'Password must contain at least 8 characters.',
+            'error'
+        );
+    }
+
+    if (password !== confirm) {
+
+        return showMessage(
+            $('#passwordMessage'),
+            'The passwords do not match.',
+            'error'
+        );
+    }
+
+    const button = $('#changePasswordButton');
+
+    button.disabled = true;
+
+    button.textContent = 'Updating…';
+
+    const {
+        error
+    } = await supabase.auth.updateUser({
+        password
+    });
+
+    button.disabled = false;
+
+    button.textContent = 'Update password';
+
+    if (error) {
+
+        return showMessage(
+            $('#passwordMessage'),
+            error.message,
+            'error'
+        );
+    }
+
+    form.reset();
+
+    showMessage(
+        $('#passwordMessage'),
+        'Password updated successfully.',
+        'success'
+    );
 });
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
 
 $('#logoutButton').addEventListener('click', async () => {
-  const button = $('#logoutButton');
-  button.disabled = true;
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    button.disabled = false;
-    alert(`Could not log out: ${error.message}`);
-    return;
-  }
-  window.location.replace('login.html');
+
+    const button = $('#logoutButton');
+
+    button.disabled = true;
+
+    const {
+        error
+    } = await supabase.auth.signOut();
+
+    if (error) {
+
+        button.disabled = false;
+
+        alert(`Could not log out: ${error.message}`);
+
+        return;
+    }
+
+    window.location.replace('login.html');
 });
+
+
+// ==========================================
+// CURRENT YEAR
+// ==========================================
+
 $('#currentYear').textContent = new Date().getFullYear();
 
+
+// ==========================================
+// INITIALIZE DASHBOARD
+// ==========================================
+
 loadDashboard().catch(error => {
-  console.error('Dashboard load error:', error);
-  const content = $('#profileDetails');
-  content.textContent = error.message || 'Unable to load your dashboard. Please sign in again.';
-  content.className = 'loading-text';
+
+    console.error('Dashboard load error:', error);
+
+    const content = $('#profileDetails');
+
+    content.textContent =
+        error.message ||
+        'Unable to load your dashboard. Please sign in again.';
+
+    content.className = 'loading-text';
+
 });
