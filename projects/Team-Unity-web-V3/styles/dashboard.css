@@ -957,5 +957,5 @@
 }
 
 .teamunity-logo {
-    top: 2.5px;
+    transform: translateY(5px);
 }
