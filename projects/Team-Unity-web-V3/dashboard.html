@@ -24,11 +24,11 @@
         <div><strong id="sidebarName">Member</strong><small id="sidebarRole">TEAM UNITY MEMBER</small></div>
       </div>
       <nav class="dashboard-nav" aria-label="Dashboard navigation">
-        <a class="nav-link active" href="#overview"><!--▦--> <span>Overview</span></a>
-        <a class="nav-link" href="#profile"><!--♙--> <span>My profile</span></a>
-        <a class="nav-link" href="#security"><!--⌑ --><span>Security</span></a>
+        <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
+        <a class="nav-link" href="#profile">♙ <span>My profile</span></a>
+        <a class="nav-link" href="#security">⌑ <span>Security</span></a>
       </nav>
-      <button class="logout-button" id="logoutButton" type="button"><!--↪--> <span>Log out</span></button>
+      <button class="logout-button" id="logoutButton" type="button">↪ <span>Log out</span></button>
       <p class="sidebar-foot">TEAM UNITY · MEMBER PORTAL</p>
     </aside>
 
@@ -39,9 +39,26 @@
       </header>
 
       <div class="dashboard-content">
-        <section class="welcome-banner" id="overview">
-          <div><p class="eyebrow">YOUR TEAM UNITY SPACE</p><h2>Your journey.<br><span>Your community.</span></h2><p>Keep your member details up to date and stay connected with TEAM UNITY.</p></div>
-          <div class="banner-symbol" aria-hidden="true">TU</div>
+        <section class="profile-photo-section" id="overview" aria-labelledby="photoSectionTitle">
+          <div class="profile-photo-card">
+            <div class="profile-photo-copy">
+              <p class="eyebrow">YOUR MEMBER IDENTITY</p>
+              <h2 id="photoSectionTitle">Your profile photo</h2>
+              <p>Add a photo so your TEAM UNITY profile feels like yours. You can change it whenever you like.</p>
+              <div class="profile-photo-actions">
+                <label class="primary-button upload-photo-button" for="profilePhotoInput">Upload photo</label>
+                <button class="secondary-button remove-photo-button" id="removePhotoButton" type="button" hidden>Remove photo</button>
+                <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              </div>
+              <p class="photo-help">JPG, PNG or WEBP · Maximum 5 MB</p>
+              <p class="inline-message" id="photoMessage" role="status" aria-live="polite"></p>
+            </div>
+            <div class="profile-photo-frame" aria-label="Profile photo preview">
+              <img id="profilePhotoPreview" alt="Your profile photo" hidden>
+              <span id="profilePhotoInitials">TU</span>
+              <span class="photo-frame-accent" aria-hidden="true"></span>
+            </div>
+          </div>
         </section>
 
         <div class="dashboard-stats">

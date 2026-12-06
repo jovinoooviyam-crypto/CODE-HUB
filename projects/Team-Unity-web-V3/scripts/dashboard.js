@@ -60,6 +60,110 @@ function displayValue(value) {
 function initials(name = 'Team Unity') {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || '').join('') || 'TU';
 }
+function setAvatarInitials(name) {
+  const avatar = $('#sidebarAvatar');
+  avatar.textContent = initials(name);
+}
+
+async function loadProfilePhoto(user) {
+  const path = user.user_metadata?.profile_photo_path;
+  if (!path) {
+    showPhotoPreview(null);
+    return;
+  }
+  const { data, error } = await supabase.storage.from('profile-photos').createSignedUrl(path, 60 * 60);
+  if (error) {
+    console.warn('Could not load profile photo:', error.message);
+    showPhotoPreview(null);
+    return;
+  }
+  showPhotoPreview(data.signedUrl);
+}
+
+function showPhotoPreview(url) {
+  const preview = $('#profilePhotoPreview');
+  const initialsNode = $('#profilePhotoInitials');
+  const removeButton = $('#removePhotoButton');
+  const sidebarAvatar = $('#sidebarAvatar');
+  if (url) {
+    preview.src = url;
+    preview.hidden = false;
+    initialsNode.hidden = true;
+    sidebarAvatar.innerHTML = '';
+    const sideImage = document.createElement('img');
+    sideImage.src = url;
+    sideImage.alt = '';
+    sidebarAvatar.append(sideImage);
+    removeButton.hidden = false;
+  } else {
+    preview.removeAttribute('src');
+    preview.hidden = true;
+    initialsNode.hidden = false;
+    sidebarAvatar.textContent = initials(currentProfile?.full_name || 'Team Unity');
+    removeButton.hidden = true;
+  }
+}
+
+async function uploadProfilePhoto(file) {
+  if (!file) return;
+  const message = $('#photoMessage');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    return showMessage(message, 'Choose a JPG, PNG or WEBP image.', 'error');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return showMessage(message, 'Your photo must be smaller than 5 MB.', 'error');
+  }
+  const button = document.querySelector('.upload-photo-button');
+  button.textContent = 'Uploading…';
+  button.style.pointerEvents = 'none';
+  try {
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+    const path = `${currentUser.id}/${Date.now()}.${extension}`;
+    const { error: uploadError } = await supabase.storage
+      .from('profile-photos')
+      .upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) throw uploadError;
+
+    const { data: updated, error: updateError } = await supabase.auth.updateUser({
+      data: { profile_photo_path: path }
+    });
+    if (updateError) {
+      await supabase.storage.from('profile-photos').remove([path]);
+      throw updateError;
+    }
+    currentUser = updated.user;
+    await loadProfilePhoto(currentUser);
+    showMessage(message, 'Profile photo updated successfully.', 'success');
+  } catch (error) {
+    showMessage(message, error.message || 'Could not upload your photo.', 'error');
+  } finally {
+    button.textContent = 'Upload photo';
+    button.style.pointerEvents = '';
+    $('#profilePhotoInput').value = '';
+  }
+}
+
+async function removeProfilePhoto() {
+  const path = currentUser.user_metadata?.profile_photo_path;
+  if (!path) return;
+  const button = $('#removePhotoButton');
+  button.disabled = true;
+  try {
+    const { data: updated, error } = await supabase.auth.updateUser({
+      data: { profile_photo_path: null }
+    });
+    if (error) throw error;
+    currentUser = updated.user;
+    showPhotoPreview(null);
+    await supabase.storage.from('profile-photos').remove([path]);
+    showMessage($('#photoMessage'), 'Profile photo removed.', 'success');
+  } catch (error) {
+    showMessage($('#photoMessage'), error.message || 'Could not remove your photo.', 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function renderProfile(profile) {
   const container = $('#profileDetails');
   container.replaceChildren();
@@ -120,13 +224,19 @@ async function loadDashboard() {
   $('#welcomeTitle').textContent = `Welcome back, ${name.split(' ')[0]}`;
   $('#sidebarName').textContent = name;
   $('#sidebarRole').textContent = (data.registration_type || 'Member').toUpperCase();
-  $('#sidebarAvatar').textContent = initials(name);
+  setAvatarInitials(name);
+  await loadProfilePhoto(user);
   $('#statType').textContent = data.registration_type || 'Member';
   $('#statSince').textContent = data.created_at ? new Date(data.created_at).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '—';
   renderProfile(data);
   fillEditForm(data);
   setConditionalProfessionFields();
 }
+
+$('#profilePhotoInput').addEventListener('change', event => {
+  uploadProfilePhoto(event.target.files?.[0]);
+});
+$('#removePhotoButton').addEventListener('click', removeProfilePhoto);
 
 $('#editProfileButton').addEventListener('click', () => {
   $('#profileDetails').hidden = true;
