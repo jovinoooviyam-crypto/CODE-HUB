@@ -2,7 +2,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3P3';
+const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
 
 
 // ==========================================
@@ -737,95 +737,150 @@ function setConditionalProfessionFields() {
 // ==========================================
 
 async function loadDashboard() {
+    const profileDetails = $('#profileDetails');
 
-    const {
-        data: { session },
-        error: sessionError
-    } = await supabase.auth.getSession();
+    try {
+        // ======================================
+        // STEP 1: CHECK EXISTING SESSION
+        // ======================================
 
-    if (sessionError) throw sessionError;
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabase.auth.getSession();
 
-    if (!session) {
-        window.location.replace('login.html');
-        return;
-    }
-
-    const {
-        data: { user },
-        error: userError
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
-
-        await supabase.auth.signOut();
-
-        window.location.replace('login.html');
-
-        return;
-    }
-
-    currentUser = user;
-
-    const {
-        data,
-        error
-    } = await supabase
-        .from('registrations')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-
-    if (error) {
-
-        if (error.code === 'PGRST116') {
+        if (sessionError) {
             throw new Error(
-                'Your account is signed in, but its member registration was not found. Please contact TEAM UNITY support.'
+                `Session error: ${sessionError.message}`
             );
         }
 
-        throw error;
-    }
+        // Redirect only when there is no session.
+        if (!session) {
+            window.location.replace('./login.html');
+            return;
+        }
 
-    currentProfile = data;
+        // ======================================
+        // STEP 2: VERIFY AUTHENTICATED USER
+        // ======================================
 
-    updateVerificationUI(data);
+        const {
+            data: { user },
+            error: userError
+        } = await supabase.auth.getUser();
 
-    const name = data.full_name || user.email || 'Member';
+        if (userError) {
+            throw new Error(
+                `Authentication error: ${userError.message}`
+            );
+        }
 
-    const welcomeTitle = $('#welcomeTitle');
-    const sidebarName = $('#sidebarName');
-    const sidebarRole = $('#sidebarRole');
+        if (!user) {
+            window.location.replace('./login.html');
+            return;
+        }
 
-    if (welcomeTitle) {
-        welcomeTitle.textContent =
-            `Welcome back, ${name.split(' ')[0]}`;
-    }
+        currentUser = user;
 
-    if (sidebarName) {
-        sidebarName.textContent = name;
-    }
+        // ======================================
+        // STEP 3: FETCH MEMBER REGISTRATION
+        // ======================================
 
-    if (sidebarRole) {
-        sidebarRole.textContent =
-            (data.registration_type || 'Member').toUpperCase();
-    }
+        const {
+            data: profile,
+            error: profileError
+        } = await supabase
+            .from('registrations')
+            .select('*')
+            .eq('user_id', user.id)
+            .single();
 
-    setDefaultSidebarAvatar();
+        if (profileError) {
+            if (profileError.code === 'PGRST116') {
+                throw new Error(
+                    'Your account is signed in, but your member registration could not be found. Please contact TEAM UNITY support.'
+                );
+            }
 
-    await loadProfilePhoto(user);
+            throw new Error(
+                `Profile loading error: ${profileError.message}`
+            );
+        }
 
-    const statType = $('#statType');
-    const statSince = $('#statSince');
+        if (!profile) {
+            throw new Error(
+                'Your member profile could not be found.'
+            );
+        }
 
-    if (statType) {
-        statType.textContent =
-            data.registration_type || 'Member';
-    }
+        currentProfile = profile;
 
-    if (statSince) {
-        statSince.textContent =
-            data.created_at
-                ? new Date(data.created_at).toLocaleDateString(
+        // ======================================
+        // STEP 4: UPDATE VERIFICATION STATUS
+        // ======================================
+
+        updateVerificationUI(profile);
+
+        // ======================================
+        // STEP 5: UPDATE MEMBER INFORMATION
+        // ======================================
+
+        const name =
+            profile.full_name ||
+            user.email ||
+            'Member';
+
+        const welcomeTitle = $('#welcomeTitle');
+        const sidebarName = $('#sidebarName');
+        const sidebarRole = $('#sidebarRole');
+
+        if (welcomeTitle) {
+            welcomeTitle.textContent =
+                `Welcome back, ${name.split(' ')[0]}`;
+        }
+
+        if (sidebarName) {
+            sidebarName.textContent = name;
+        }
+
+        if (sidebarRole) {
+            sidebarRole.textContent =
+                (profile.registration_type || 'Member').toUpperCase();
+        }
+
+        // ======================================
+        // STEP 6: LOAD PROFILE PHOTO
+        // ======================================
+
+        setDefaultSidebarAvatar();
+
+        try {
+            await loadProfilePhoto(user);
+        } catch (photoError) {
+            console.warn(
+                'Profile photo could not be loaded:',
+                photoError
+            );
+
+            showPhotoPreview(null);
+        }
+
+        // ======================================
+        // STEP 7: UPDATE DASHBOARD STATISTICS
+        // ======================================
+
+        const statType = $('#statType');
+        const statSince = $('#statSince');
+
+        if (statType) {
+            statType.textContent =
+                profile.registration_type || 'Member';
+        }
+
+        if (statSince) {
+            statSince.textContent = profile.created_at
+                ? new Date(profile.created_at).toLocaleDateString(
                     undefined,
                     {
                         day: 'numeric',
@@ -834,14 +889,51 @@ async function loadDashboard() {
                     }
                 )
                 : '—';
+        }
+
+        // ======================================
+        // STEP 8: RENDER PROFILE DETAILS
+        // ======================================
+
+        renderProfile(profile);
+
+        // ======================================
+        // STEP 9: FILL EDIT PROFILE FORM
+        // ======================================
+
+        fillEditForm(profile);
+
+        setConditionalProfessionFields();
+
+        // ======================================
+        // STEP 10: DASHBOARD LOADED
+        // ======================================
+
+        console.log(
+            'TEAM UNITY dashboard loaded successfully.',
+            {
+                userId: user.id,
+                email: user.email
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Dashboard load error:',
+            error
+        );
+
+        if (profileDetails) {
+            profileDetails.textContent =
+                error.message ||
+                'Unable to load your dashboard. Please try again.';
+
+            profileDetails.className = 'loading-text';
+        }
     }
-
-    renderProfile(data);
-
-    fillEditForm(data);
-
-    setConditionalProfessionFields();
 }
+
 
 
 // ==========================================
