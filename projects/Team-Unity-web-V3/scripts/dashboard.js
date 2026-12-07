@@ -4,6 +4,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
 
+
+// ==========================================
+// SUPABASE CLIENT
+// ==========================================
+
 const authStorage = {
     getItem: async (key) =>
         localStorage.getItem(key) ?? sessionStorage.getItem(key),
@@ -152,6 +157,8 @@ function initials(name = 'Team Unity') {
 function setDefaultSidebarAvatar() {
     const avatar = $('#sidebarAvatar');
 
+    if (!avatar) return;
+
     avatar.replaceChildren();
 
     const icon = document.createElement('i');
@@ -174,6 +181,8 @@ function showPhotoPreview(url) {
     const removeButton = $('#removePhotoButton');
     const sidebarAvatar = $('#sidebarAvatar');
 
+    if (!preview || !sidebarAvatar) return;
+
     if (url) {
 
         preview.src = url;
@@ -192,7 +201,9 @@ function showPhotoPreview(url) {
 
         sidebarAvatar.appendChild(sideImage);
 
-        removeButton.hidden = false;
+        if (removeButton) {
+            removeButton.hidden = false;
+        }
 
     } else {
 
@@ -205,7 +216,9 @@ function showPhotoPreview(url) {
 
         setDefaultSidebarAvatar();
 
-        removeButton.hidden = true;
+        if (removeButton) {
+            removeButton.hidden = true;
+        }
     }
 }
 
@@ -271,6 +284,8 @@ async function uploadProfilePhoto(file) {
     }
 
     const button = document.querySelector('.upload-photo-button');
+
+    if (!button) return;
 
     button.disabled = true;
     button.textContent = 'Uploading…';
@@ -459,7 +474,7 @@ async function requestVerification() {
     const button = $('#verifyButton');
     const message = $('#verificationMessage');
 
-    if (!currentUser || !currentProfile) return;
+    if (!button || !currentUser || !currentProfile) return;
 
     if (
         currentProfile.verified === true ||
@@ -469,6 +484,7 @@ async function requestVerification() {
     }
 
     button.disabled = true;
+
     button.innerHTML =
         '<i class="bx bx-loader-alt bx-spin"></i> Submitting...';
 
@@ -476,14 +492,43 @@ async function requestVerification() {
 
     try {
 
+        // Make sure the member still has a valid session.
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+            throw new Error(
+                'Your session has expired. Please log in again.'
+            );
+        }
+
+        // Call the secure Supabase Edge Function.
+
         const {
             data,
             error
         } = await supabase.functions.invoke(
-            'request-verification'
+            'request-verification',
+            {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${session.access_token}`
+                },
+                body: {}
+            }
         );
 
-        if (error) throw error;
+        if (error) {
+            console.error('Edge Function error:', error);
+            throw new Error(
+                error.message || 'Could not contact the verification service.'
+            );
+        }
 
         if (!data?.success) {
             throw new Error(
@@ -491,22 +536,36 @@ async function requestVerification() {
             );
         }
 
-        currentProfile.verification_requested = true;
+        // Refresh the profile from Supabase.
 
-        currentProfile.verification_requested_at =
-            new Date().toISOString();
+        const {
+            data: updatedProfile,
+            error: refreshError
+        } = await supabase
+            .from('registrations')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .single();
+
+        if (refreshError) throw refreshError;
+
+        currentProfile = updatedProfile;
 
         updateVerificationUI(currentProfile);
 
         showMessage(
             message,
-            'Your verification request has been submitted successfully!',
+            data.alreadyRequested
+                ? 'Your verification request has already been submitted.'
+                : data.message || 'Your verification request has been submitted successfully!',
             'success'
         );
 
     } catch (error) {
 
         console.error('Verification request error:', error);
+
+        // Restore the correct button state.
 
         updateVerificationUI(currentProfile);
 
@@ -527,6 +586,8 @@ async function requestVerification() {
 function renderProfile(profile) {
 
     const container = $('#profileDetails');
+
+    if (!container) return;
 
     container.replaceChildren();
 
@@ -890,6 +951,10 @@ $('#profileForm').addEventListener('submit', async event => {
         currentProfile = data;
 
         renderProfile(data);
+
+        // Keep verification status synchronized.
+
+        updateVerificationUI(data);
 
         $('#profileForm').hidden = true;
 
