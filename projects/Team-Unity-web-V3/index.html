@@ -127,7 +127,21 @@
 
       <!-- Profile -->
       <button class="profile-btn" aria-label="Login" onclick="window.location.href='dashboard.html'">
-        <i class="fa fa-user-circle"></i>
+<div class="profile-photo-frame">
+
+                            <img
+                                id="profilePhotoPreview"
+                                alt="Your profile photo"
+                                hidden
+                            >
+
+                            <i
+                                id="defaultProfileIcon"
+                                class="bx bx-user-circle"
+                                aria-hidden="true">
+                            </i>
+
+                        </div>
       </button>
       <!-- <div class="placeholder" class="profile-btn"></div> -->
 
