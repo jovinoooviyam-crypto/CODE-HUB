@@ -83,7 +83,7 @@ const profileFields = [
     ['Outreach availability', 'outreach_availability'],
     ['Previous events', 'previous_events'],
     ['Previous event details', 'previous_event_details'],
-    ['Registered on', 'created_at']
+    // ['Registered on', 'created_at']
 ];
 
 const editableFields = [
