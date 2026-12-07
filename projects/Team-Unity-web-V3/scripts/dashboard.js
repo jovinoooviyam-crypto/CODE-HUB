@@ -441,7 +441,7 @@ function updateVerificationUI(profile) {
         status.textContent = 'Verified';
 
         button.innerHTML =
-            '<i class="bx bx-check-circle"></i> Official Member';
+            'Official Member';
 
         button.classList.add('verified');
         button.disabled = true;
