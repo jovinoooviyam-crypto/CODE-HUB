@@ -293,7 +293,7 @@ button { font-family: inherit; cursor: pointer; }
 .mobile-nav.active { display: flex; }
 
 @media (max-width: 860px) {
-  .desktop-nav, .profile-btn { display: none; }
+  .desktop-nav, .profile-btn { display: none !important; }
   .menu-btn { display: grid; place-items: center; }
 }
 
