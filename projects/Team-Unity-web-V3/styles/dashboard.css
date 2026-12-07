@@ -1124,8 +1124,8 @@
     align-content: end;
     row-gap: 8px;
     padding: 16px 18px;
-    grid-template-columns: 1fr end;
-    align-items: e;
+    grid-template-columns: 1fr;
+    align-items: end;
     column-gap: 8px;
 
 }
