@@ -1124,9 +1124,15 @@
     align-content: start;
     row-gap: 8px;
     padding: 16px 18px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 8px;
 }
 
 /* Keep the verification information compact */
 .dashboard-stats .stat-card:has(#profileStatus) .verification-info {
     margin-top: 4px;
+    justify-self: end;
+    text-align: right;
+    margin-right: 0;
 }
