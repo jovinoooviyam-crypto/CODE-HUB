@@ -1116,3 +1116,17 @@
     }
 }
 
+
+/* Reduce excess space in the Profile Status card */
+.dashboard-stats .stat-card:has(#profileStatus) {
+    min-height: 0;
+    height: auto;
+    align-content: start;
+    row-gap: 8px;
+    padding: 16px 18px;
+}
+
+/* Keep the verification information compact */
+.dashboard-stats .stat-card:has(#profileStatus) .verification-info {
+    margin-top: 4px;
+}
