@@ -1155,3 +1155,48 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   0% {color: #ff0000;}
   50% {color: #ffffff;}
 }
+
+/* =========================================
+   NAVBAR PROFILE PHOTO
+========================================= */
+
+.profile-btn {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    background: var(--blue-100, #dde4f3);
+    color: var(--blue, #3354A5);
+
+    flex-shrink: 0;
+}
+
+.index-profile-photo {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    border-radius: 50%;
+}
+
+.profile-btn i {
+    font-size: 25px;
+}
+
+.profile-btn img[hidden],
+.profile-btn i[hidden] {
+    display: none;
+}
