@@ -955,3 +955,62 @@
 .brand-mark .teamunity-logo img {
     transform: translateY(50px);
 }
+
+/* ==========================================
+   TEAM UNITY MEMBER VERIFICATION
+========================================== */
+
+.verification-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 12px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--blue-700);
+}
+
+.verification-info-button {
+    border: none;
+    background: transparent;
+    color: var(--blue);
+    font-size: 17px;
+    cursor: help;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.verification-button {
+    margin-top: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    cursor: pointer;
+}
+
+.verification-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.verification-button.verified {
+    background: #e6f5ec;
+    color: #207044;
+    border: 1px solid #b9e2c8;
+    cursor: default;
+}
+
+#verificationMessage {
+    margin-top: 9px;
+    font-size: 12px;
+}
+
+#verificationMessage.success {
+    color: #207044;
+}
+
+#verificationMessage.error {
+    color: #c0392b;
+}

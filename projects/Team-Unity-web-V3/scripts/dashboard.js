@@ -9,7 +9,6 @@ const authStorage = {
         localStorage.getItem(key) ?? sessionStorage.getItem(key),
 
     setItem: async (key, value) => {
-        // Preserve the storage chosen by Remember me.
         if (
             sessionStorage.getItem(key) !== null &&
             localStorage.getItem(key) === null
@@ -114,6 +113,8 @@ let currentProfile;
 // ==========================================
 
 function showMessage(element, message, type = '') {
+    if (!element) return;
+
     element.textContent = message;
     element.className = `inline-message ${type}`.trim();
 }
@@ -175,16 +176,12 @@ function showPhotoPreview(url) {
 
     if (url) {
 
-        // Display uploaded profile photo.
-
         preview.src = url;
         preview.hidden = false;
 
         if (defaultIcon) {
             defaultIcon.hidden = true;
         }
-
-        // Update sidebar avatar.
 
         sidebarAvatar.replaceChildren();
 
@@ -199,16 +196,12 @@ function showPhotoPreview(url) {
 
     } else {
 
-        // Display default Boxicons avatar.
-
         preview.removeAttribute('src');
         preview.hidden = true;
 
         if (defaultIcon) {
             defaultIcon.hidden = false;
         }
-
-        // Restore sidebar default icon.
 
         setDefaultSidebarAvatar();
 
@@ -302,8 +295,6 @@ async function uploadProfilePhoto(file) {
 
         if (uploadError) throw uploadError;
 
-        // Save photo path in authenticated user metadata.
-
         const {
             data: updated,
             error: updateError
@@ -323,8 +314,6 @@ async function uploadProfilePhoto(file) {
         }
 
         currentUser = updated.user;
-
-        // Load the new photo.
 
         await loadProfilePhoto(currentUser);
 
@@ -381,8 +370,6 @@ async function removeProfilePhoto() {
 
         currentUser = updated.user;
 
-        // Immediately restore default avatar.
-
         showPhotoPreview(null);
 
         const {
@@ -415,6 +402,120 @@ async function removeProfilePhoto() {
     } finally {
 
         button.disabled = false;
+    }
+}
+
+
+// ==========================================
+// MEMBER VERIFICATION UI
+// ==========================================
+
+function updateVerificationUI(profile) {
+
+    const button = $('#verifyButton');
+    const status = $('#profileStatus');
+
+    if (!button || !status) return;
+
+    button.classList.remove('verified');
+
+    if (profile.verified === true) {
+
+        status.textContent = 'Verified ✓';
+
+        button.innerHTML =
+            '<i class="bx bx-check-circle"></i> Official Member';
+
+        button.classList.add('verified');
+        button.disabled = true;
+
+    } else if (profile.verification_requested === true) {
+
+        status.textContent = 'Verification Pending';
+
+        button.innerHTML =
+            '<i class="bx bx-time-five"></i> Request Submitted';
+
+        button.disabled = true;
+
+    } else {
+
+        status.textContent = 'Registered';
+
+        button.innerHTML =
+            '<i class="bx bx-badge-check"></i> Get Verified';
+
+        button.disabled = false;
+    }
+}
+
+
+// ==========================================
+// REQUEST MEMBER VERIFICATION
+// ==========================================
+
+async function requestVerification() {
+
+    const button = $('#verifyButton');
+    const message = $('#verificationMessage');
+
+    if (!currentUser || !currentProfile) return;
+
+    if (
+        currentProfile.verified === true ||
+        currentProfile.verification_requested === true
+    ) {
+        return;
+    }
+
+    button.disabled = true;
+    button.innerHTML =
+        '<i class="bx bx-loader-alt bx-spin"></i> Submitting...';
+
+    showMessage(message, '');
+
+    try {
+
+        const {
+            data,
+            error
+        } = await supabase.functions.invoke(
+            'request-verification'
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || 'Could not submit your request.'
+            );
+        }
+
+        currentProfile.verification_requested = true;
+
+        currentProfile.verification_requested_at =
+            new Date().toISOString();
+
+        updateVerificationUI(currentProfile);
+
+        showMessage(
+            message,
+            'Your verification request has been submitted successfully!',
+            'success'
+        );
+
+    } catch (error) {
+
+        console.error('Verification request error:', error);
+
+        updateVerificationUI(currentProfile);
+
+        showMessage(
+            message,
+            error.message ||
+                'Could not submit your request. Please try again.',
+            'error'
+        );
     }
 }
 
@@ -562,6 +663,10 @@ async function loadDashboard() {
 
     currentProfile = data;
 
+    // Initialize verification status.
+
+    updateVerificationUI(data);
+
     const name = data.full_name || user.email || 'Member';
 
     $('#welcomeTitle').textContent =
@@ -572,11 +677,7 @@ async function loadDashboard() {
     $('#sidebarRole').textContent =
         (data.registration_type || 'Member').toUpperCase();
 
-    // Set the default avatar before loading the uploaded photo.
-
     setDefaultSidebarAvatar();
-
-    // Load uploaded photo or retain default Boxicons icon.
 
     await loadProfilePhoto(user);
 
@@ -614,6 +715,16 @@ $('#profilePhotoInput').addEventListener('change', event => {
 });
 
 $('#removePhotoButton').addEventListener('click', removeProfilePhoto);
+
+
+// ==========================================
+// VERIFICATION EVENTS
+// ==========================================
+
+$('#verifyButton')?.addEventListener(
+    'click',
+    requestVerification
+);
 
 
 // ==========================================
@@ -848,32 +959,38 @@ $('#passwordForm').addEventListener('submit', async event => {
 
     button.textContent = 'Updating…';
 
-    const {
-        error
-    } = await supabase.auth.updateUser({
-        password
-    });
+    try {
 
-    button.disabled = false;
+        const {
+            error
+        } = await supabase.auth.updateUser({
+            password
+        });
 
-    button.textContent = 'Update password';
+        if (error) throw error;
 
-    if (error) {
+        form.reset();
 
-        return showMessage(
+        showMessage(
+            $('#passwordMessage'),
+            'Password updated successfully.',
+            'success'
+        );
+
+    } catch (error) {
+
+        showMessage(
             $('#passwordMessage'),
             error.message,
             'error'
         );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = 'Update password';
     }
-
-    form.reset();
-
-    showMessage(
-        $('#passwordMessage'),
-        'Password updated successfully.',
-        'success'
-    );
 });
 
 
