@@ -1112,7 +1112,7 @@
 
 @media (max-width: 380px) {
     .verification-info-popup {
-        width: calc(100vw - 36px);
+        width: calc(100vw - 50px);
     }
 }
 
