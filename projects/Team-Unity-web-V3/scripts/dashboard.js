@@ -4,13 +4,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
 
-
 // ==========================================
 // SUPABASE CLIENT
 // ==========================================
 
 const authStorage = {
-    getItem: async (key) =>
+    getItem: async key =>
         localStorage.getItem(key) ?? sessionStorage.getItem(key),
 
     setItem: async (key, value) => {
@@ -24,7 +23,7 @@ const authStorage = {
         }
     },
 
-    removeItem: async (key) => {
+    removeItem: async key => {
         localStorage.removeItem(key);
         sessionStorage.removeItem(key);
     }
@@ -43,7 +42,7 @@ const supabase = createClient(
     }
 );
 
-const $ = (selector) => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 
 
 // ==========================================
@@ -82,8 +81,7 @@ const profileFields = [
     ['Availability', 'availability'],
     ['Outreach availability', 'outreach_availability'],
     ['Previous events', 'previous_events'],
-    ['Previous event details', 'previous_event_details'],
-    // ['Registered on', 'created_at']
+    ['Previous event details', 'previous_event_details']
 ];
 
 const editableFields = [
@@ -151,10 +149,130 @@ function initials(name = 'Team Unity') {
 
 
 // ==========================================
+// DASHBOARD SECTION NAVIGATION
+// ==========================================
+
+function initializeDashboardNavigation() {
+
+    const navLinks = document.querySelectorAll(
+        '.dashboard-nav .nav-link'
+    );
+
+    const sections = document.querySelectorAll(
+        '.dashboard-section'
+    );
+
+    function showSection(sectionId, updateHistory = true) {
+
+        const target = document.getElementById(sectionId);
+
+        if (!target || !target.classList.contains('dashboard-section')) {
+            return;
+        }
+
+        // Hide all sections and show selected section.
+
+        sections.forEach(section => {
+
+            const isActive = section.id === sectionId;
+
+            section.hidden = !isActive;
+
+            section.classList.toggle('active', isActive);
+
+        });
+
+
+        // Update active navigation link.
+
+        navLinks.forEach(link => {
+
+            const isActive =
+                link.dataset.section === sectionId;
+
+            link.classList.toggle('active', isActive);
+
+            if (isActive) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+
+        });
+
+
+        // Update URL without reloading the page.
+
+        if (updateHistory) {
+
+            history.replaceState(
+                null,
+                '',
+                `#${sectionId}`
+            );
+
+        }
+
+        // Start the selected section at its top.
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    }
+
+
+    // Sidebar navigation clicks.
+
+    navLinks.forEach(link => {
+
+        link.addEventListener('click', event => {
+
+            event.preventDefault();
+
+            const sectionId = link.dataset.section;
+
+            showSection(sectionId);
+
+        });
+
+    });
+
+
+    // Support browser back/forward navigation.
+
+    window.addEventListener('hashchange', () => {
+
+        const sectionId = window.location.hash.replace('#', '');
+
+        showSection(
+            sectionId || 'overview',
+            false
+        );
+
+    });
+
+
+    // Open the correct section from a direct URL.
+
+    const initialSection =
+        window.location.hash.replace('#', '');
+
+    showSection(
+        initialSection || 'overview',
+        false
+    );
+
+}
+
+
+// ==========================================
 // DEFAULT PROFILE AVATAR
 // ==========================================
 
 function setDefaultSidebarAvatar() {
+
     const avatar = $('#sidebarAvatar');
 
     if (!avatar) return;
@@ -164,9 +282,11 @@ function setDefaultSidebarAvatar() {
     const icon = document.createElement('i');
 
     icon.className = 'bx bx-user-circle';
+
     icon.setAttribute('aria-hidden', 'true');
 
     avatar.appendChild(icon);
+
 }
 
 
@@ -219,7 +339,9 @@ function showPhotoPreview(url) {
         if (removeButton) {
             removeButton.hidden = true;
         }
+
     }
+
 }
 
 
@@ -236,14 +358,12 @@ async function loadProfilePhoto(user) {
         return;
     }
 
-    const {
-        data,
-        error
-    } = await supabase.storage
+    const { data, error } = await supabase.storage
         .from('profile-photos')
         .createSignedUrl(path, 60 * 60);
 
     if (error) {
+
         console.warn(
             'Could not load profile photo:',
             error.message
@@ -254,6 +374,7 @@ async function loadProfilePhoto(user) {
     }
 
     showPhotoPreview(data.signedUrl);
+
 }
 
 
@@ -268,19 +389,23 @@ async function uploadProfilePhoto(file) {
     const message = $('#photoMessage');
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+
         return showMessage(
             message,
             'Choose a JPG, PNG or WEBP image.',
             'error'
         );
+
     }
 
     if (file.size > 5 * 1024 * 1024) {
+
         return showMessage(
             message,
             'Your photo must be smaller than 5 MB.',
             'error'
         );
+
     }
 
     const button = document.querySelector('.upload-photo-button');
@@ -297,11 +422,10 @@ async function uploadProfilePhoto(file) {
                 ? 'jpg'
                 : file.type.split('/')[1];
 
-        const path = `${currentUser.id}/${Date.now()}.${extension}`;
+        const path =
+            `${currentUser.id}/${Date.now()}.${extension}`;
 
-        const {
-            error: uploadError
-        } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
             .from('profile-photos')
             .upload(path, file, {
                 contentType: file.type,
@@ -310,14 +434,12 @@ async function uploadProfilePhoto(file) {
 
         if (uploadError) throw uploadError;
 
-        const {
-            data: updated,
-            error: updateError
-        } = await supabase.auth.updateUser({
-            data: {
-                profile_photo_path: path
-            }
-        });
+        const { data: updated, error: updateError } =
+            await supabase.auth.updateUser({
+                data: {
+                    profile_photo_path: path
+                }
+            });
 
         if (updateError) {
 
@@ -352,7 +474,9 @@ async function uploadProfilePhoto(file) {
         button.textContent = 'Upload photo';
 
         $('#profilePhotoInput').value = '';
+
     }
+
 }
 
 
@@ -374,14 +498,12 @@ async function removeProfilePhoto() {
 
     try {
 
-        const {
-            data: updated,
-            error
-        } = await supabase.auth.updateUser({
-            data: {
-                profile_photo_path: null
-            }
-        });
+        const { data: updated, error } =
+            await supabase.auth.updateUser({
+                data: {
+                    profile_photo_path: null
+                }
+            });
 
         if (error) throw error;
 
@@ -389,17 +511,17 @@ async function removeProfilePhoto() {
 
         showPhotoPreview(null);
 
-        const {
-            error: deleteError
-        } = await supabase.storage
+        const { error: deleteError } = await supabase.storage
             .from('profile-photos')
             .remove([path]);
 
         if (deleteError) {
+
             console.warn(
                 'Photo metadata was cleared, but storage cleanup failed:',
                 deleteError.message
             );
+
         }
 
         showMessage(
@@ -419,7 +541,9 @@ async function removeProfilePhoto() {
     } finally {
 
         button.disabled = false;
+
     }
+
 }
 
 
@@ -440,10 +564,10 @@ function updateVerificationUI(profile) {
 
         status.textContent = 'Verified';
 
-        button.innerHTML =
-            'Official Member';
+        button.innerHTML = 'Official Member';
 
         button.classList.add('verified');
+
         button.disabled = true;
 
     } else if (profile.verification_requested === true) {
@@ -459,11 +583,12 @@ function updateVerificationUI(profile) {
 
         status.textContent = 'Registered';
 
-        button.innerHTML =
-            'Get Verified';
+        button.innerHTML = 'Get Verified';
 
         button.disabled = false;
+
     }
+
 }
 
 
@@ -476,21 +601,20 @@ function initializeVerificationInfo() {
     const infoButton = $('#verificationInfoButton');
     const infoPopup = $('#verificationInfoPopup');
 
-    if (!infoButton || !infoPopup) {
-        console.warn('Verification information elements not found.');
-        return;
-    }
+    if (!infoButton || !infoPopup) return;
 
     function closePopup() {
+
         infoPopup.hidden = true;
 
         infoButton.setAttribute(
             'aria-expanded',
             'false'
         );
+
     }
 
-    infoButton.addEventListener('click', (event) => {
+    infoButton.addEventListener('click', event => {
 
         event.stopPropagation();
 
@@ -505,11 +629,11 @@ function initializeVerificationInfo() {
 
     });
 
-    infoPopup.addEventListener('click', (event) => {
+    infoPopup.addEventListener('click', event => {
         event.stopPropagation();
     });
 
-    document.addEventListener('click', (event) => {
+    document.addEventListener('click', event => {
 
         if (!event.target.closest('.verification-info')) {
             closePopup();
@@ -517,13 +641,14 @@ function initializeVerificationInfo() {
 
     });
 
-    document.addEventListener('keydown', (event) => {
+    document.addEventListener('keydown', event => {
 
         if (event.key === 'Escape') {
             closePopup();
         }
 
     });
+
 }
 
 
@@ -562,15 +687,14 @@ async function requestVerification() {
         if (sessionError) throw sessionError;
 
         if (!session) {
+
             throw new Error(
                 'Your session has expired. Please log in again.'
             );
+
         }
 
-        const {
-            data,
-            error
-        } = await supabase.functions.invoke(
+        const { data, error } = await supabase.functions.invoke(
             'request-verification',
             {
                 method: 'POST',
@@ -582,16 +706,22 @@ async function requestVerification() {
         );
 
         if (error) {
+
             console.error('Edge Function error:', error);
+
             throw new Error(
-                error.message || 'Could not contact the verification service.'
+                error.message ||
+                'Could not contact the verification service.'
             );
+
         }
 
         if (!data?.success) {
+
             throw new Error(
                 data?.message || 'Could not submit your request.'
             );
+
         }
 
         const {
@@ -613,7 +743,8 @@ async function requestVerification() {
             message,
             data.alreadyRequested
                 ? 'Your verification request has already been submitted.'
-                : data.message || 'Your verification request has been submitted successfully!',
+                : data.message ||
+                  'Your verification request has been submitted successfully!',
             'success'
         );
 
@@ -626,10 +757,12 @@ async function requestVerification() {
         showMessage(
             message,
             error.message ||
-                'Could not submit your request. Please try again.',
+            'Could not submit your request. Please try again.',
             'error'
         );
+
     }
+
 }
 
 
@@ -664,7 +797,9 @@ function renderProfile(profile) {
         item.append(title, value);
 
         container.append(item);
+
     });
+
 }
 
 
@@ -685,9 +820,15 @@ function fillEditForm(profile) {
         if (field) {
             field.value = profile[key] ?? '';
         }
+
     });
+
 }
 
+
+// ==========================================
+// CONDITIONAL PROFESSION FIELDS
+// ==========================================
 
 function setConditionalProfessionFields() {
 
@@ -695,7 +836,8 @@ function setConditionalProfessionFields() {
 
     if (!form) return;
 
-    const professionField = form.elements.namedItem('profession');
+    const professionField =
+        form.elements.namedItem('profession');
 
     if (!professionField) return;
 
@@ -728,7 +870,9 @@ function setConditionalProfessionFields() {
         if (field.disabled) {
             field.value = '';
         }
+
     });
+
 }
 
 
@@ -737,12 +881,12 @@ function setConditionalProfessionFields() {
 // ==========================================
 
 async function loadDashboard() {
+
     const profileDetails = $('#profileDetails');
 
     try {
-        // ======================================
-        // STEP 1: CHECK EXISTING SESSION
-        // ======================================
+
+        // STEP 1: CHECK SESSION
 
         const {
             data: { session },
@@ -750,20 +894,16 @@ async function loadDashboard() {
         } = await supabase.auth.getSession();
 
         if (sessionError) {
-            throw new Error(
-                `Session error: ${sessionError.message}`
-            );
+            throw new Error(`Session error: ${sessionError.message}`);
         }
 
-        // Redirect only when there is no session.
         if (!session) {
             window.location.replace('./login.html');
             return;
         }
 
-        // ======================================
-        // STEP 2: VERIFY AUTHENTICATED USER
-        // ======================================
+
+        // STEP 2: VERIFY USER
 
         const {
             data: { user },
@@ -771,9 +911,7 @@ async function loadDashboard() {
         } = await supabase.auth.getUser();
 
         if (userError) {
-            throw new Error(
-                `Authentication error: ${userError.message}`
-            );
+            throw new Error(`Authentication error: ${userError.message}`);
         }
 
         if (!user) {
@@ -783,9 +921,8 @@ async function loadDashboard() {
 
         currentUser = user;
 
-        // ======================================
-        // STEP 3: FETCH MEMBER REGISTRATION
-        // ======================================
+
+        // STEP 3: FETCH REGISTRATION
 
         const {
             data: profile,
@@ -797,34 +934,34 @@ async function loadDashboard() {
             .single();
 
         if (profileError) {
+
             if (profileError.code === 'PGRST116') {
+
                 throw new Error(
                     'Your account is signed in, but your member registration could not be found. Please contact TEAM UNITY support.'
                 );
+
             }
 
             throw new Error(
                 `Profile loading error: ${profileError.message}`
             );
+
         }
 
         if (!profile) {
-            throw new Error(
-                'Your member profile could not be found.'
-            );
+            throw new Error('Your member profile could not be found.');
         }
 
         currentProfile = profile;
 
-        // ======================================
-        // STEP 4: UPDATE VERIFICATION STATUS
-        // ======================================
+
+        // STEP 4: VERIFICATION STATUS
 
         updateVerificationUI(profile);
 
-        // ======================================
-        // STEP 5: UPDATE MEMBER INFORMATION
-        // ======================================
+
+        // STEP 5: MEMBER INFORMATION
 
         const name =
             profile.full_name ||
@@ -836,8 +973,10 @@ async function loadDashboard() {
         const sidebarRole = $('#sidebarRole');
 
         if (welcomeTitle) {
+
             welcomeTitle.textContent =
                 `Welcome back, ${name.split(' ')[0]}`;
+
         }
 
         if (sidebarName) {
@@ -845,40 +984,47 @@ async function loadDashboard() {
         }
 
         if (sidebarRole) {
+
             sidebarRole.textContent =
                 (profile.registration_type || 'Member').toUpperCase();
+
         }
 
-        // ======================================
-        // STEP 6: LOAD PROFILE PHOTO
-        // ======================================
+
+        // STEP 6: PROFILE PHOTO
 
         setDefaultSidebarAvatar();
 
         try {
+
             await loadProfilePhoto(user);
+
         } catch (photoError) {
+
             console.warn(
                 'Profile photo could not be loaded:',
                 photoError
             );
 
             showPhotoPreview(null);
+
         }
 
-        // ======================================
-        // STEP 7: UPDATE DASHBOARD STATISTICS
-        // ======================================
+
+        // STEP 7: DASHBOARD STATISTICS
 
         const statType = $('#statType');
         const statSince = $('#statSince');
 
         if (statType) {
+
             statType.textContent =
                 profile.registration_type || 'Member';
+
         }
 
         if (statSince) {
+
             statSince.textContent = profile.created_at
                 ? new Date(profile.created_at).toLocaleDateString(
                     undefined,
@@ -889,25 +1035,23 @@ async function loadDashboard() {
                     }
                 )
                 : '—';
+
         }
 
-        // ======================================
-        // STEP 8: RENDER PROFILE DETAILS
-        // ======================================
+
+        // STEP 8: PROFILE DETAILS
 
         renderProfile(profile);
 
-        // ======================================
-        // STEP 9: FILL EDIT PROFILE FORM
-        // ======================================
+
+        // STEP 9: EDIT PROFILE
 
         fillEditForm(profile);
 
         setConditionalProfessionFields();
 
-        // ======================================
+
         // STEP 10: DASHBOARD LOADED
-        // ======================================
 
         console.log(
             'TEAM UNITY dashboard loaded successfully.',
@@ -919,21 +1063,21 @@ async function loadDashboard() {
 
     } catch (error) {
 
-        console.error(
-            'Dashboard load error:',
-            error
-        );
+        console.error('Dashboard load error:', error);
 
         if (profileDetails) {
+
             profileDetails.textContent =
                 error.message ||
                 'Unable to load your dashboard. Please try again.';
 
             profileDetails.className = 'loading-text';
-        }
-    }
-}
 
+        }
+
+    }
+
+}
 
 
 // ==========================================
@@ -963,7 +1107,7 @@ $('#verifyButton')?.addEventListener(
 
 
 // ==========================================
-// VERIFICATION INFO EVENTS
+// VERIFICATION POPUP EVENTS
 // ==========================================
 
 initializeVerificationInfo();
@@ -1036,7 +1180,11 @@ $('#profileForm')?.addEventListener('submit', async event => {
         if (field && !field.disabled) {
             updates[key] = field.value.trim() || null;
         }
+
     });
+
+
+    // PHONE VALIDATION
 
     for (const key of [
         'contact_number',
@@ -1057,7 +1205,11 @@ $('#profileForm')?.addEventListener('submit', async event => {
 
             return;
         }
+
     }
+
+
+    // PROFESSION VALIDATION
 
     if (
         updates.profession === 'School' &&
@@ -1069,6 +1221,7 @@ $('#profileForm')?.addEventListener('submit', async event => {
             'Enter your school name and school year.',
             'error'
         );
+
     }
 
     if (
@@ -1081,6 +1234,7 @@ $('#profileForm')?.addEventListener('submit', async event => {
             'Enter your college name and college year.',
             'error'
         );
+
     }
 
     if (
@@ -1093,6 +1247,7 @@ $('#profileForm')?.addEventListener('submit', async event => {
             'Enter your work role.',
             'error'
         );
+
     }
 
     if (
@@ -1105,7 +1260,9 @@ $('#profileForm')?.addEventListener('submit', async event => {
             'Enter your profession.',
             'error'
         );
+
     }
+
 
     button.disabled = true;
 
@@ -1148,7 +1305,7 @@ $('#profileForm')?.addEventListener('submit', async event => {
         showMessage(
             $('#profileMessage'),
             error.message ||
-                'Could not save your profile. Please try again.',
+            'Could not save your profile. Please try again.',
             'error'
         );
 
@@ -1157,7 +1314,9 @@ $('#profileForm')?.addEventListener('submit', async event => {
         button.disabled = false;
 
         button.textContent = 'Save changes';
+
     }
+
 });
 
 
@@ -1175,6 +1334,7 @@ $('#passwordForm')?.addEventListener('submit', async event => {
 
     const confirm = form.elements.confirm_password.value;
 
+
     if (password.length < 8) {
 
         return showMessage(
@@ -1182,6 +1342,7 @@ $('#passwordForm')?.addEventListener('submit', async event => {
             'Password must contain at least 8 characters.',
             'error'
         );
+
     }
 
     if (password !== confirm) {
@@ -1191,6 +1352,7 @@ $('#passwordForm')?.addEventListener('submit', async event => {
             'The passwords do not match.',
             'error'
         );
+
     }
 
     const button = $('#changePasswordButton');
@@ -1201,9 +1363,7 @@ $('#passwordForm')?.addEventListener('submit', async event => {
 
     try {
 
-        const {
-            error
-        } = await supabase.auth.updateUser({
+        const { error } = await supabase.auth.updateUser({
             password
         });
 
@@ -1230,7 +1390,9 @@ $('#passwordForm')?.addEventListener('submit', async event => {
         button.disabled = false;
 
         button.textContent = 'Update password';
+
     }
+
 });
 
 
@@ -1246,9 +1408,7 @@ $('#logoutButton')?.addEventListener('click', async () => {
 
     try {
 
-        const {
-            error
-        } = await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
 
         if (error) throw error;
 
@@ -1261,6 +1421,7 @@ $('#logoutButton')?.addEventListener('click', async () => {
         alert(`Could not log out: ${error.message}`);
 
     }
+
 });
 
 
@@ -1279,6 +1440,13 @@ if (currentYear) {
 // INITIALIZE DASHBOARD
 // ==========================================
 
+// Initialize navigation independently of profile loading.
+
+initializeDashboardNavigation();
+
+
+// Load authenticated member information.
+
 loadDashboard().catch(error => {
 
     console.error('Dashboard load error:', error);
@@ -1292,6 +1460,7 @@ loadDashboard().catch(error => {
             'Unable to load your dashboard. Please sign in again.';
 
         content.className = 'loading-text';
+
     }
 
 });
