@@ -1124,7 +1124,7 @@
     align-content: end;
     row-gap: 8px;
     padding: 16px 18px;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr end;
     align-items: e;
     column-gap: 8px;
 
