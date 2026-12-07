@@ -1014,3 +1014,76 @@
 #verificationMessage.error {
     color: #c0392b;
 }
+
+/* =========================================
+   VERIFICATION INFO POPUP
+========================================= */
+
+.verification-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.verification-info-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--blue);
+
+    font-size: 20px;
+    cursor: pointer;
+
+    transition: background 0.2s ease,
+                color 0.2s ease;
+}
+
+.verification-info-button:hover {
+    background: var(--blue-100);
+    color: var(--blue-900);
+}
+
+.verification-info-popup {
+    position: absolute;
+
+    top: 35px;
+    right: 0;
+
+    width: 260px;
+
+    padding: 16px;
+
+    background: white;
+    color: var(--blue-900);
+
+    border: 1px solid var(--blue-100);
+    border-radius: 12px;
+
+    box-shadow: 0 8px 25px rgba(22, 38, 76, 0.15);
+
+    z-index: 100;
+}
+
+.verification-info-popup strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.verification-info-popup p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.verification-info-popup[hidden] {
+    display: none;
+}

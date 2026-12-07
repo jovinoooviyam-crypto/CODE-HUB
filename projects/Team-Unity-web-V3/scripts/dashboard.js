@@ -2,7 +2,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://wtyqoamsuhpxhvminyil.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3Pp';
+const SUPABASE_ANON_KEY = 'sb_publishable_jZplcvsUaiYgHRWvGzmhmQ_jE4OB3P3';
 
 
 // ==========================================
@@ -263,7 +263,7 @@ async function loadProfilePhoto(user) {
 
 async function uploadProfilePhoto(file) {
 
-    if (!file) return;
+    if (!file || !currentUser) return;
 
     const message = $('#photoMessage');
 
@@ -361,6 +361,8 @@ async function uploadProfilePhoto(file) {
 // ==========================================
 
 async function removeProfilePhoto() {
+
+    if (!currentUser) return;
 
     const path = currentUser.user_metadata?.profile_photo_path;
 
@@ -466,6 +468,66 @@ function updateVerificationUI(profile) {
 
 
 // ==========================================
+// VERIFICATION INFO POPUP
+// ==========================================
+
+function initializeVerificationInfo() {
+
+    const infoButton = $('#verificationInfoButton');
+    const infoPopup = $('#verificationInfoPopup');
+
+    if (!infoButton || !infoPopup) {
+        console.warn('Verification information elements not found.');
+        return;
+    }
+
+    function closePopup() {
+        infoPopup.hidden = true;
+
+        infoButton.setAttribute(
+            'aria-expanded',
+            'false'
+        );
+    }
+
+    infoButton.addEventListener('click', (event) => {
+
+        event.stopPropagation();
+
+        const isOpening = infoPopup.hidden;
+
+        infoPopup.hidden = !isOpening;
+
+        infoButton.setAttribute(
+            'aria-expanded',
+            String(isOpening)
+        );
+
+    });
+
+    infoPopup.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', (event) => {
+
+        if (!event.target.closest('.verification-info')) {
+            closePopup();
+        }
+
+    });
+
+    document.addEventListener('keydown', (event) => {
+
+        if (event.key === 'Escape') {
+            closePopup();
+        }
+
+    });
+}
+
+
+// ==========================================
 // REQUEST MEMBER VERIFICATION
 // ==========================================
 
@@ -492,8 +554,6 @@ async function requestVerification() {
 
     try {
 
-        // Make sure the member still has a valid session.
-
         const {
             data: { session },
             error: sessionError
@@ -506,8 +566,6 @@ async function requestVerification() {
                 'Your session has expired. Please log in again.'
             );
         }
-
-        // Call the secure Supabase Edge Function.
 
         const {
             data,
@@ -536,8 +594,6 @@ async function requestVerification() {
             );
         }
 
-        // Refresh the profile from Supabase.
-
         const {
             data: updatedProfile,
             error: refreshError
@@ -564,8 +620,6 @@ async function requestVerification() {
     } catch (error) {
 
         console.error('Verification request error:', error);
-
-        // Restore the correct button state.
 
         updateVerificationUI(currentProfile);
 
@@ -622,6 +676,8 @@ function fillEditForm(profile) {
 
     const form = $('#profileForm');
 
+    if (!form) return;
+
     editableFields.forEach(key => {
 
         const field = form.elements.namedItem(key);
@@ -635,7 +691,15 @@ function fillEditForm(profile) {
 
 function setConditionalProfessionFields() {
 
-    const profession = $('#profileForm').elements.profession.value;
+    const form = $('#profileForm');
+
+    if (!form) return;
+
+    const professionField = form.elements.namedItem('profession');
+
+    if (!professionField) return;
+
+    const profession = professionField.value;
 
     const fields = {
         School: ['school_name', 'school_year'],
@@ -655,7 +719,7 @@ function setConditionalProfessionFields() {
         'work_role'
     ].forEach(key => {
 
-        const field = $('#profileForm').elements.namedItem(key);
+        const field = form.elements.namedItem(key);
 
         if (!field) return;
 
@@ -724,38 +788,53 @@ async function loadDashboard() {
 
     currentProfile = data;
 
-    // Initialize verification status.
-
     updateVerificationUI(data);
 
     const name = data.full_name || user.email || 'Member';
 
-    $('#welcomeTitle').textContent =
-        `Welcome back, ${name.split(' ')[0]}`;
+    const welcomeTitle = $('#welcomeTitle');
+    const sidebarName = $('#sidebarName');
+    const sidebarRole = $('#sidebarRole');
 
-    $('#sidebarName').textContent = name;
+    if (welcomeTitle) {
+        welcomeTitle.textContent =
+            `Welcome back, ${name.split(' ')[0]}`;
+    }
 
-    $('#sidebarRole').textContent =
-        (data.registration_type || 'Member').toUpperCase();
+    if (sidebarName) {
+        sidebarName.textContent = name;
+    }
+
+    if (sidebarRole) {
+        sidebarRole.textContent =
+            (data.registration_type || 'Member').toUpperCase();
+    }
 
     setDefaultSidebarAvatar();
 
     await loadProfilePhoto(user);
 
-    $('#statType').textContent =
-        data.registration_type || 'Member';
+    const statType = $('#statType');
+    const statSince = $('#statSince');
 
-    $('#statSince').textContent =
-        data.created_at
-            ? new Date(data.created_at).toLocaleDateString(
-                undefined,
-                {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric'
-                }
-            )
-            : '—';
+    if (statType) {
+        statType.textContent =
+            data.registration_type || 'Member';
+    }
+
+    if (statSince) {
+        statSince.textContent =
+            data.created_at
+                ? new Date(data.created_at).toLocaleDateString(
+                    undefined,
+                    {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    }
+                )
+                : '—';
+    }
 
     renderProfile(data);
 
@@ -769,13 +848,16 @@ async function loadDashboard() {
 // PROFILE PHOTO EVENTS
 // ==========================================
 
-$('#profilePhotoInput').addEventListener('change', event => {
+$('#profilePhotoInput')?.addEventListener('change', event => {
 
     uploadProfilePhoto(event.target.files?.[0]);
 
 });
 
-$('#removePhotoButton').addEventListener('click', removeProfilePhoto);
+$('#removePhotoButton')?.addEventListener(
+    'click',
+    removeProfilePhoto
+);
 
 
 // ==========================================
@@ -789,10 +871,17 @@ $('#verifyButton')?.addEventListener(
 
 
 // ==========================================
+// VERIFICATION INFO EVENTS
+// ==========================================
+
+initializeVerificationInfo();
+
+
+// ==========================================
 // EDIT PROFILE EVENTS
 // ==========================================
 
-$('#editProfileButton').addEventListener('click', () => {
+$('#editProfileButton')?.addEventListener('click', () => {
 
     $('#profileDetails').hidden = true;
 
@@ -805,7 +894,7 @@ $('#editProfileButton').addEventListener('click', () => {
 });
 
 
-$('#cancelEditButton').addEventListener('click', () => {
+$('#cancelEditButton')?.addEventListener('click', () => {
 
     fillEditForm(currentProfile);
 
@@ -821,15 +910,15 @@ $('#cancelEditButton').addEventListener('click', () => {
 
 
 $('#profileForm')
-    .elements.profession
-    .addEventListener('change', setConditionalProfessionFields);
+    ?.elements.namedItem('profession')
+    ?.addEventListener('change', setConditionalProfessionFields);
 
 
 // ==========================================
 // SAVE PROFILE CHANGES
 // ==========================================
 
-$('#profileForm').addEventListener('submit', async event => {
+$('#profileForm')?.addEventListener('submit', async event => {
 
     event.preventDefault();
 
@@ -857,8 +946,6 @@ $('#profileForm').addEventListener('submit', async event => {
         }
     });
 
-    // Validate phone numbers.
-
     for (const key of [
         'contact_number',
         'whatsapp_number',
@@ -879,8 +966,6 @@ $('#profileForm').addEventListener('submit', async event => {
             return;
         }
     }
-
-    // Validate profession-specific fields.
 
     if (
         updates.profession === 'School' &&
@@ -952,8 +1037,6 @@ $('#profileForm').addEventListener('submit', async event => {
 
         renderProfile(data);
 
-        // Keep verification status synchronized.
-
         updateVerificationUI(data);
 
         $('#profileForm').hidden = true;
@@ -990,7 +1073,7 @@ $('#profileForm').addEventListener('submit', async event => {
 // CHANGE PASSWORD
 // ==========================================
 
-$('#passwordForm').addEventListener('submit', async event => {
+$('#passwordForm')?.addEventListener('submit', async event => {
 
     event.preventDefault();
 
@@ -1063,26 +1146,29 @@ $('#passwordForm').addEventListener('submit', async event => {
 // LOGOUT
 // ==========================================
 
-$('#logoutButton').addEventListener('click', async () => {
+$('#logoutButton')?.addEventListener('click', async () => {
 
     const button = $('#logoutButton');
 
     button.disabled = true;
 
-    const {
-        error
-    } = await supabase.auth.signOut();
+    try {
 
-    if (error) {
+        const {
+            error
+        } = await supabase.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.replace('login.html');
+
+    } catch (error) {
 
         button.disabled = false;
 
         alert(`Could not log out: ${error.message}`);
 
-        return;
     }
-
-    window.location.replace('login.html');
 });
 
 
@@ -1090,7 +1176,11 @@ $('#logoutButton').addEventListener('click', async () => {
 // CURRENT YEAR
 // ==========================================
 
-$('#currentYear').textContent = new Date().getFullYear();
+const currentYear = $('#currentYear');
+
+if (currentYear) {
+    currentYear.textContent = new Date().getFullYear();
+}
 
 
 // ==========================================
@@ -1103,10 +1193,13 @@ loadDashboard().catch(error => {
 
     const content = $('#profileDetails');
 
-    content.textContent =
-        error.message ||
-        'Unable to load your dashboard. Please sign in again.';
+    if (content) {
 
-    content.className = 'loading-text';
+        content.textContent =
+            error.message ||
+            'Unable to load your dashboard. Please sign in again.';
+
+        content.className = 'loading-text';
+    }
 
 });
