@@ -460,7 +460,7 @@ function updateVerificationUI(profile) {
         status.textContent = 'Registered';
 
         button.innerHTML =
-            '<i class="bx bx-badge-check"></i> Get Verified';
+            'Get Verified';
 
         button.disabled = false;
     }
