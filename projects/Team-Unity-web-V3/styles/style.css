@@ -1175,7 +1175,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 #defaultProfileIcon {
-    font-size: 105px;
+    font-size: 50px;
     color: var(--blue);
     line-height: 1;
 }
