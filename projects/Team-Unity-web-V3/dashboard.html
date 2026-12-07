@@ -76,10 +76,10 @@
           <article class="stat-card"><span class="stat-label">MEMBER TYPE</span><strong id="statType">—</strong><small>Your registration category</small></article>
           <article class="stat-card"><span class="stat-label">MEMBER SINCE</span><strong id="statSince">—</strong><small>Your registration date</small></article>
           <article class="stat-card"><span class="stat-label">PROFILE STATUS</span><strong class="profile-status" id="profileStatus">Registered</strong><small>Your details are saved securely</small>
-            <div class="verification-info"><button type="button" class="verification-info-button" id="verificationInfoButton" aria-label="Information about verification" aria-expanded="false" aria-controls="verificationInfoPopup"><i class="bx bx-info-circle"></i></button>
-            <div class="verification-info-popup" id="verificationInfoPopup" hidden>
-            <strong>Become a Verified Member!</strong>
-            <p>Get verified and become an official artist/trainer in TEAM UNITY. Verification helps us recognise your skills and contributions to our community.</p></div></div>
+            <div class="verification-info"><button type="button" class="verification-info-button" aria-label="Information about verification" title="Get verified and become an official artist/trainer in TEAM UNITY."><i class="bx bx-info-circle"></i></button>
+            <!--<span>Get verified and become an official artist/trainer in TEAM UNITY</span>--></div>
+            <button type="button" class="primary-button verification-button" id="verifyButton"></button>
+            <p class="inline-message" id="verificationMessage" role="status" aria-live="polite"></p>
           </article>
         </div>
 
