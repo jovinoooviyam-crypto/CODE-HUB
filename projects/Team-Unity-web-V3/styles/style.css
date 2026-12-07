@@ -257,7 +257,7 @@ button { font-family: inherit; cursor: pointer; }
 .fa-user-circle {
   color: var(--blue);
   font-size: 30px;
-  transform: translateX(-3px);
+  transform: translateX(0px);
 }
 
 .menu-btn {
