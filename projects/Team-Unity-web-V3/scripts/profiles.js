@@ -1,519 +1,371 @@
 
-/* ==========================================
-   TEAM UNITY - ARTIST PROFILE SYSTEM
-========================================== */
+/* =========================================
+   TEAM UNITY - ARTIST PROFILE CONTROLLER
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const artists = window.ARTISTS || [];
+
+  let currentArtist = 0;
+
+  const artistImage = document.getElementById("artistImage");
+  const artistInitials = document.getElementById("artistInitials");
+
+  const artistName = document.getElementById("artistName");
+  const artistForm = document.getElementById("artistForm");
+  const artistLocation = document.getElementById("artistLocation");
+  const artistSkills = document.getElementById("artistSkills");
+
+  const artistCard = document.getElementById("artistCard");
+  const artistDots = document.getElementById("artistDots");
+
+  const prevArtist = document.getElementById("prevArtist");
+  const nextArtist = document.getElementById("nextArtist");
+
+  const infoButton = document.getElementById("infoButton");
+  const infoOverlay = document.getElementById("infoOverlay");
+  const closeInfo = document.getElementById("closeInfo");
+
+  const menuBtn = document.getElementById("menuBtn");
+  const mobileNav = document.getElementById("mobileNav");
 
 
-/* ==========================================
-   ARTIST DATABASE
-   Add new artists inside this array.
-========================================== */
+  /* =========================================
+     GET ARTIST INITIALS
+  ========================================= */
 
-const artists = [
+  function getInitials(name) {
 
-  {
-    id: 1,
-    name: "Arun Kumar",
-    initials: "AK",
-    photo: "",
-    art: "Parai",
-    experience: 5,
-    location: "Chennai",
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word.charAt(0))
+      .join("")
+      .toUpperCase();
 
-    skills: [
-      "Parai Performance",
-      "Traditional Beats",
-      "Stage Performance",
-      "Team Coordination",
-      "Folk Music",
-      "Teaching"
-    ],
-
-    description:
-      "Traditional Parai artist with five years of experience. Passionate about preserving Tamil folk arts and sharing traditional knowledge with younger generations.",
-
-    availability: "Available for events"
-  },
-
-  {
-    id: 2,
-    name: "Karthik Raj",
-    initials: "KR",
-    photo: "",
-    art: "Dance",
-    experience: 3,
-    location: "Chennai",
-
-    skills: [
-      "Folk Dance",
-      "Stage Performance",
-      "Choreography",
-      "Team Coordination",
-      "Training",
-      "Cultural Events"
-    ],
-
-    description:
-      "A passionate folk dancer interested in traditional performances and cultural education.",
-
-    availability: "Available for workshops"
-  },
-
-  {
-    id: 3,
-    name: "Priya Devi",
-    initials: "PD",
-    photo: "",
-    art: "Music",
-    experience: 7,
-    location: "Coimbatore",
-
-    skills: [
-      "Folk Music",
-      "Vocal Training",
-      "Stage Performance",
-      "Traditional Music",
-      "Teaching",
-      "Music Direction"
-    ],
-
-    description:
-      "Experienced traditional music artist with a passion for teaching and preserving cultural music.",
-
-    availability: "Available for events"
   }
 
-];
+
+  /* =========================================
+     DISPLAY ARTIST
+  ========================================= */
+
+  function displayArtist(index) {
+
+    if (!artists.length) {
+
+      artistName.textContent = "No Artists Available";
+      artistInitials.textContent = "TU";
+
+      artistImage.hidden = true;
+
+      artistForm.textContent = "";
+      artistLocation.textContent = "";
+      artistSkills.innerHTML = "";
+
+      prevArtist.hidden = true;
+      nextArtist.hidden = true;
+      artistDots.innerHTML = "";
+
+      return;
+    }
+
+    const artist = artists[index];
+
+    // Artist name
+    artistName.textContent = artist.name || "Unnamed Artist";
+
+    // Artist image or initials
+    if (artist.image && artist.image.trim() !== "") {
+
+      artistImage.src = artist.image;
+      artistImage.alt = artist.name || "Artist";
+
+      artistImage.hidden = false;
+      artistInitials.hidden = true;
+
+      artistImage.onerror = () => {
+        artistImage.hidden = true;
+        artistInitials.hidden = false;
+      };
+
+    } else {
+
+      artistImage.hidden = true;
+      artistInitials.hidden = false;
+
+      artistInitials.textContent =
+        getInitials(artist.name || "Team Unity");
+
+    }
+
+    // Extra information
+    artistForm.textContent = artist.artForm || "";
+    artistLocation.textContent = artist.location || "";
 
 
-/* ==========================================
-   DOM ELEMENTS
-========================================== */
+    // Skills
+    artistSkills.innerHTML = "";
 
-const artistCard = document.getElementById("artistCard");
+    const validLevels = [
+      "beginner",
+      "intermediate",
+      "between-level",
+      "advanced",
+      "master"
+    ];
 
-const artistPhoto = document.getElementById("artistPhoto");
-const artistInitials = document.getElementById("artistInitials");
+    (artist.skills || []).forEach(skill => {
 
-const artistName = document.getElementById("artistName");
-const artistExperience = document.getElementById("artistExperience");
-const artistSkills = document.getElementById("artistSkills");
+      const level = validLevels.includes(skill.level)
+        ? skill.level
+        : "beginner";
 
-const artistArt = document.getElementById("artistArt");
-const artistLocation = document.getElementById("artistLocation");
+      const skillElement = document.createElement("div");
 
-const currentArtist = document.getElementById("currentArtist");
-const totalArtists = document.getElementById("totalArtists");
+      skillElement.className = "skill-chip";
 
-const searchInput = document.getElementById("artistSearch");
-const artFilter = document.getElementById("artFilter");
-const experienceFilter = document.getElementById("experienceFilter");
+      const skillText = document.createElement("span");
+      skillText.textContent = skill.name;
 
-const searchResult = document.getElementById("searchResult");
+      const skillDot = document.createElement("span");
 
-const prevButton = document.getElementById("prevArtist");
-const nextButton = document.getElementById("nextArtist");
+      skillDot.className = `skill-dot ${level}`;
 
-const infoButton = document.getElementById("infoButton");
-const infoOverlay = document.getElementById("infoOverlay");
-const closeInfo = document.getElementById("closeInfo");
-
-
-/* ==========================================
-   STATE
-========================================== */
-
-let filteredArtists = [...artists];
-
-let currentIndex = 0;
-
-
-/* ==========================================
-   EXPERIENCE FILTER
-========================================== */
-
-function matchesExperience(experience, filter) {
-
-  if (filter === "beginner") {
-    return experience >= 0 && experience <= 2;
-  }
-
-  if (filter === "intermediate") {
-    return experience >= 3 && experience <= 5;
-  }
-
-  if (filter === "advanced") {
-    return experience >= 6;
-  }
-
-  return true;
-}
-
-
-/* ==========================================
-   SEARCH AND FILTER
-========================================== */
-
-function filterArtists() {
-
-  const searchValue = searchInput.value
-    .trim()
-    .toLowerCase();
-
-  const selectedArt = artFilter.value;
-  const selectedExperience = experienceFilter.value;
-
-  filteredArtists = artists.filter(artist => {
-
-    const searchableText = [
-      artist.name,
-      artist.art,
-      artist.location,
-      artist.description,
-      ...artist.skills
-    ].join(" ").toLowerCase();
-
-    const matchesSearch =
-      searchableText.includes(searchValue);
-
-    const matchesArt =
-      !selectedArt ||
-      artist.art.toLowerCase() === selectedArt.toLowerCase();
-
-    const matchesExperienceFilter =
-      matchesExperience(
-        artist.experience,
-        selectedExperience
+      skillDot.setAttribute(
+        "aria-label",
+        `Skill level: ${level}`
       );
 
-    return (
-      matchesSearch &&
-      matchesArt &&
-      matchesExperienceFilter
+      skillElement.appendChild(skillText);
+      skillElement.appendChild(skillDot);
+
+      artistSkills.appendChild(skillElement);
+
+    });
+
+
+    // Refresh card animation
+    artistCard.style.animation = "none";
+
+    void artistCard.offsetWidth;
+
+    artistCard.style.animation = "cardIn .4s var(--ease)";
+
+
+    // Update slider dots
+    updateDots();
+
+  }
+
+
+  /* =========================================
+     SLIDER DOTS
+  ========================================= */
+
+  function createDots() {
+
+    artistDots.innerHTML = "";
+
+    artists.forEach((artist, index) => {
+
+      const dot = document.createElement("button");
+
+      dot.className = "slider-dot";
+
+      dot.setAttribute(
+        "aria-label",
+        `View artist ${index + 1}`
+      );
+
+      dot.addEventListener("click", () => {
+
+        currentArtist = index;
+        displayArtist(currentArtist);
+
+      });
+
+      artistDots.appendChild(dot);
+
+    });
+
+    updateDots();
+
+  }
+
+
+  function updateDots() {
+
+    const dots = artistDots.querySelectorAll(".slider-dot");
+
+    dots.forEach((dot, index) => {
+
+      dot.classList.toggle(
+        "active",
+        index === currentArtist
+      );
+
+      dot.setAttribute(
+        "aria-current",
+        index === currentArtist ? "true" : "false"
+      );
+
+    });
+
+  }
+
+
+  /* =========================================
+     NEXT / PREVIOUS
+  ========================================= */
+
+  function next() {
+
+    if (!artists.length) return;
+
+    currentArtist =
+      (currentArtist + 1) % artists.length;
+
+    displayArtist(currentArtist);
+
+  }
+
+
+  function previous() {
+
+    if (!artists.length) return;
+
+    currentArtist =
+      (currentArtist - 1 + artists.length) % artists.length;
+
+    displayArtist(currentArtist);
+
+  }
+
+
+  nextArtist.addEventListener("click", next);
+  prevArtist.addEventListener("click", previous);
+
+
+  /* =========================================
+     INFORMATION PANEL
+  ========================================= */
+
+  function openInfo() {
+
+    infoOverlay.classList.add("active");
+
+    infoButton.setAttribute("aria-expanded", "true");
+
+    document.body.style.overflow = "hidden";
+
+    closeInfo.focus();
+
+  }
+
+
+  function hideInfo() {
+
+    infoOverlay.classList.remove("active");
+
+    infoButton.setAttribute("aria-expanded", "false");
+
+    document.body.style.overflow = "";
+
+    infoButton.focus();
+
+  }
+
+
+  infoButton.addEventListener("click", openInfo);
+
+  closeInfo.addEventListener("click", hideInfo);
+
+  infoOverlay.addEventListener("click", event => {
+
+    if (event.target === infoOverlay) {
+      hideInfo();
+    }
+
+  });
+
+
+  // Close information panel with Escape
+  document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape" &&
+        infoOverlay.classList.contains("active")) {
+
+      hideInfo();
+
+    }
+
+  });
+
+
+  /* =========================================
+     MOBILE NAVIGATION
+  ========================================= */
+
+  menuBtn.addEventListener("click", () => {
+
+    const isOpen = mobileNav.classList.toggle("active");
+
+    menuBtn.setAttribute(
+      "aria-expanded",
+      String(isOpen)
     );
 
-  });
-
-  currentIndex = 0;
-
-  renderArtist();
-
-}
-
-
-/* ==========================================
-   DISPLAY ARTIST
-========================================== */
-
-function renderArtist() {
-
-  totalArtists.textContent =
-    String(filteredArtists.length).padStart(2, "0");
-
-  searchResult.textContent =
-    `${filteredArtists.length} artist(s) found`;
-
-  if (filteredArtists.length === 0) {
-
-    artistCard.style.display = "none";
-
-    document.querySelector(".artist-empty")?.remove();
-
-    const emptyMessage = document.createElement("div");
-
-    emptyMessage.className = "artist-empty";
-
-    emptyMessage.textContent =
-      "No artists found. Try another search or filter.";
-
-    document.querySelector(".artist-stage")
-      .appendChild(emptyMessage);
-
-    prevButton.style.display = "none";
-    nextButton.style.display = "none";
-    infoButton.style.display = "none";
-
-    currentArtist.textContent = "00";
-
-    return;
-  }
-
-  document.querySelector(".artist-empty")?.remove();
-
-  artistCard.style.display = "";
-
-  prevButton.style.display = "";
-  nextButton.style.display = "";
-  infoButton.style.display = "";
-
-  const artist = filteredArtists[currentIndex];
-
-  /* NAME */
-
-  artistName.textContent = artist.name;
-
-  /* INITIALS */
-
-  artistInitials.textContent = artist.initials;
-
-  /* PROFILE PHOTO */
-
-  if (artist.photo && artist.photo.trim() !== "") {
-
-    artistPhoto.style.backgroundImage =
-      `url("${artist.photo}")`;
-
-    artistPhoto.classList.add("has-image");
-
-  } else {
-
-    artistPhoto.style.backgroundImage = "none";
-
-    artistPhoto.classList.remove("has-image");
-
-  }
-
-  /* EXPERIENCE */
-
-  artistExperience.textContent = artist.experience;
-
-  /* ART FORM */
-
-  artistArt.textContent = artist.art;
-
-  /* LOCATION */
-
-  artistLocation.textContent = artist.location;
-
-  /* SKILLS */
-
-  artistSkills.innerHTML = "";
-
-  artist.skills.forEach(skill => {
-
-    const pill = document.createElement("div");
-
-    pill.className = "skill-pill";
-
-    const skillText = document.createElement("span");
-    skillText.textContent = skill;
-
-    const dot = document.createElement("span");
-    dot.className = "skill-dot";
-
-    pill.append(skillText, dot);
-
-    artistSkills.appendChild(pill);
+    menuBtn.textContent = isOpen ? "✕" : "☰";
 
   });
 
-  /* COUNTER */
 
-  currentArtist.textContent =
-    String(currentIndex + 1).padStart(2, "0");
+  mobileNav.querySelectorAll("a").forEach(link => {
 
-  /* INFO POPUP DATA */
+    link.addEventListener("click", () => {
 
-  document.getElementById("infoArtistName").textContent =
-    artist.name;
+      mobileNav.classList.remove("active");
 
-  document.getElementById("artistDescription").textContent =
-    artist.description;
+      menuBtn.setAttribute("aria-expanded", "false");
 
-  document.getElementById("artistAvailability").textContent =
-    artist.availability;
+      menuBtn.textContent = "☰";
 
-}
-
-
-/* ==========================================
-   NEXT ARTIST
-========================================== */
-
-function nextArtist() {
-
-  if (filteredArtists.length <= 1) return;
-
-  currentIndex =
-    (currentIndex + 1) % filteredArtists.length;
-
-  renderArtist();
-
-}
-
-
-/* ==========================================
-   PREVIOUS ARTIST
-========================================== */
-
-function previousArtist() {
-
-  if (filteredArtists.length <= 1) return;
-
-  currentIndex =
-    (currentIndex - 1 + filteredArtists.length)
-    % filteredArtists.length;
-
-  renderArtist();
-
-}
-
-
-/* ==========================================
-   BUTTON EVENTS
-========================================== */
-
-nextButton.addEventListener("click", nextArtist);
-
-prevButton.addEventListener("click", previousArtist);
-
-
-/* ==========================================
-   SEARCH EVENTS
-========================================== */
-
-searchInput.addEventListener("input", filterArtists);
-
-artFilter.addEventListener("change", filterArtists);
-
-experienceFilter.addEventListener("change", filterArtists);
-
-
-/* ==========================================
-   RESET FILTERS
-========================================== */
-
-document.getElementById("resetFilters")
-  .addEventListener("click", () => {
-
-    searchInput.value = "";
-
-    artFilter.value = "";
-
-    experienceFilter.value = "";
-
-    filteredArtists = [...artists];
-
-    currentIndex = 0;
-
-    renderArtist();
+    });
 
   });
 
 
-/* ==========================================
-   INFORMATION POPUP
-========================================== */
+  /* =========================================
+     KEYBOARD SLIDER NAVIGATION
+  ========================================= */
 
-infoButton.addEventListener("click", () => {
+  document.addEventListener("keydown", event => {
 
-  infoOverlay.classList.add("active");
+    if (
+      event.target.closest("button") ||
+      infoOverlay.classList.contains("active")
+    ) return;
 
-});
+    if (event.key === "ArrowRight") {
+      next();
+    }
 
-closeInfo.addEventListener("click", () => {
-
-  infoOverlay.classList.remove("active");
-
-});
-
-infoOverlay.addEventListener("click", event => {
-
-  if (event.target === infoOverlay) {
-
-    infoOverlay.classList.remove("active");
-
-  }
-
-});
-
-document.addEventListener("keydown", event => {
-
-  if (event.key === "Escape") {
-
-    infoOverlay.classList.remove("active");
-
-  }
-
-});
-
-
-/* ==========================================
-   MOBILE NAVIGATION
-========================================== */
-
-const menuBtn = document.getElementById("menuBtn");
-
-const mobileNav = document.getElementById("mobileNav");
-
-menuBtn.addEventListener("click", () => {
-
-  const isOpen = mobileNav.classList.toggle("active");
-
-  menuBtn.setAttribute("aria-expanded", isOpen);
-
-  menuBtn.setAttribute(
-    "aria-label",
-    isOpen ? "Close Navigation" : "Open Navigation"
-  );
-
-  menuBtn.textContent = isOpen ? "✕" : "☰";
-
-});
-
-mobileNav.querySelectorAll("a").forEach(link => {
-
-  link.addEventListener("click", () => {
-
-    mobileNav.classList.remove("active");
-
-    menuBtn.setAttribute("aria-expanded", "false");
-
-    menuBtn.textContent = "☰";
+    if (event.key === "ArrowLeft") {
+      previous();
+    }
 
   });
 
+
+  /* =========================================
+     INITIAL LOAD
+  ========================================= */
+
+  createDots();
+
+  displayArtist(currentArtist);
+
 });
-
-
-/* ==========================================
-   MOBILE SWIPE SUPPORT
-========================================== */
-
-let touchStartX = 0;
-
-const artistStage = document.querySelector(".artist-stage");
-
-artistStage.addEventListener("touchstart", event => {
-
-  touchStartX = event.changedTouches[0].screenX;
-
-}, { passive: true });
-
-
-artistStage.addEventListener("touchend", event => {
-
-  const touchEndX = event.changedTouches[0].screenX;
-
-  const difference = touchEndX - touchStartX;
-
-  if (Math.abs(difference) < 50) return;
-
-  if (difference < 0) {
-
-    nextArtist();
-
-  } else {
-
-    previousArtist();
-
-  }
-
-}, { passive: true });
-
-
-/* ==========================================
-   INITIALIZE
-========================================== */
-
-renderArtist();
