@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Unity | Artist Directory</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/profiles.css">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+
+      <a href="#" class="brand">
+        <div class="brand-logo">TU</div>
+
+        <div class="brand-name">
+          <span>TEAM</span>
+          <strong>UNITY</strong>
+        </div>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="#who">Who Are We</a>
+        <a href="#works">Our Works</a>
+        <a href="#projects">Projects</a>
+        <a href="#join">Join With Us</a>
+        <a href="#contact">Contact Us</a>
+        <a href="dashboard.html">Profile</a>
+      </nav>
+
+    </div>
+  </header>
+
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ARTIST SECTION -->
+    <section class="artist-section" id="artists">
+
+      <div class="artist-wrapper">
+
+        <button class="slider-arrow prev" id="prevBtn" aria-label="Previous artist">
+          &#10094;
+        </button>
+
+        <article class="artist-card" id="artistCard">
+
+          <div class="card-inner">
+
+            <!-- PROFILE IMAGE -->
+            <div class="profile-image" id="profileImage">
+              <span id="artistInitials">AR</span>
+            </div>
+
+            <!-- ARTIST NAME -->
+            <div class="artist-name-section">
+              <label>Artist Name</label>
+              <h1 id="artistName">Artist Name</h1>
+            </div>
+
+            <!-- ARTIST DETAILS -->
+            <div class="artist-details">
+
+              <div class="detail-heading">
+                <h2>Skills / Experience</h2>
+                <span class="experience-badge" id="experienceBadge">
+                  5 Years
+                </span>
+              </div>
+
+              <div class="skills-list" id="skillsList">
+                <!-- JavaScript generates skills -->
+              </div>
+
+              <div class="artist-meta">
+                <div>
+                  <small>Art Form</small>
+                  <strong id="artistArt">Parai</strong>
+                </div>
+
+                <div>
+                  <small>Location</small>
+                  <strong id="artistLocation">Tamil Nadu</strong>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </article>
+
+        <button class="slider-arrow next" id="nextBtn" aria-label="Next artist">
+          &#10095;
+        </button>
+
+      </div>
+
+      <!-- SLIDER INDICATORS -->
+      <div class="slider-indicators" id="sliderIndicators"></div>
+
+      <!-- INFORMATION BUTTON -->
+      <button class="info-button" id="infoBtn" aria-label="Artist information">
+        i
+      </button>
+
+    </section>
+
+
+    <!-- SEARCH SECTION -->
+    <section class="search-section" id="search">
+
+      <div class="search-container">
+
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search artists..."
+            autocomplete="off"
+          >
+
+          <button id="searchBtn" aria-label="Search">
+            <span>&#9906;</span>
+          </button>
+        </div>
+
+        <div class="filter-heading">
+          <span>Filter</span>
+          <button id="clearFilters">Clear all</button>
+        </div>
+
+        <div class="filter-row">
+
+          <div class="filter-group">
+            <select id="artFilter">
+              <option value="">All Art Forms</option>
+              <option value="Parai">Parai</option>
+              <option value="Dance">Dance</option>
+              <option value="Music">Music</option>
+              <option value="Singing">Singing</option>
+              <option value="Painting">Painting</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <select id="experienceFilter">
+              <option value="">All Experience</option>
+              <option value="beginner">0 - 2 Years</option>
+              <option value="intermediate">3 - 5 Years</option>
+              <option value="expert">6+ Years</option>
+            </select>
+          </div>
+
+        </div>
+
+        <p class="result-count" id="resultCount"></p>
+
+      </div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+      <h2>Discover Artists</h2>
+      <p>
+        Explore talented artists, their skills, experiences
+        and traditional art forms through Team Unity.
+      </p>
+    </section>
+
+
+    <!-- NO RESULTS -->
+    <div class="no-results" id="noResults">
+      <h2>No Artists Found</h2>
+      <p>Try another name or change your filters.</p>
+      <button id="resetBtn">Show All Artists</button>
+    </div>
+
+  </main>
+
+
+  <!-- INFO MODAL -->
+  <div class="modal" id="infoModal">
+    <div class="modal-content">
+
+      <button class="modal-close" id="closeModal">&times;</button>
+
+      <h2 id="modalName">Artist Information</h2>
+
+      <p id="modalDescription">
+        Artist information will appear here.
+      </p>
+
+      <div class="modal-details">
+        <p><strong>Art Form:</strong> <span id="modalArt"></span></p>
+        <p><strong>Experience:</strong> <span id="modalExperience"></span></p>
+        <p><strong>Location:</strong> <span id="modalLocation"></span></p>
+      </div>
+
+    </div>
+  </div>
+
+
+  <footer>
+    <p>© 2026 Team Unity. All Rights Reserved.</p>
+  </footer>
+
+
+  <script src="scripts/profiles.js"></script>
+
+</body>
+</html>
