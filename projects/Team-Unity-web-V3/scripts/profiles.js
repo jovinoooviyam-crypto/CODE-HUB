@@ -1,5 +1,13 @@
 
-/* ARTIST DATABASE */
+/* ==========================================
+   TEAM UNITY - ARTIST PROFILE SYSTEM
+========================================== */
+
+
+/* ==========================================
+   ARTIST DATABASE
+   Add new artists inside this array.
+========================================== */
 
 const artists = [
 
@@ -7,9 +15,11 @@ const artists = [
     id: 1,
     name: "Arun Kumar",
     initials: "AK",
+    photo: "",
     art: "Parai",
     experience: 5,
     location: "Chennai",
+
     skills: [
       "Parai Performance",
       "Traditional Beats",
@@ -18,489 +28,492 @@ const artists = [
       "Folk Music",
       "Teaching"
     ],
+
     description:
-      "Arun Kumar is a traditional Parai artist with five years of performance experience."
+      "Traditional Parai artist with five years of experience. Passionate about preserving Tamil folk arts and sharing traditional knowledge with younger generations.",
+
+    availability: "Available for events"
   },
 
   {
     id: 2,
-    name: "Priya Devi",
-    initials: "PD",
+    name: "Karthik Raj",
+    initials: "KR",
+    photo: "",
     art: "Dance",
-    experience: 8,
-    location: "Madurai",
+    experience: 3,
+    location: "Chennai",
+
     skills: [
       "Folk Dance",
-      "Classical Dance",
       "Stage Performance",
       "Choreography",
+      "Team Coordination",
       "Training",
-      "Group Dance"
+      "Cultural Events"
     ],
+
     description:
-      "Priya Devi is a dance artist specializing in traditional and folk dance."
+      "A passionate folk dancer interested in traditional performances and cultural education.",
+
+    availability: "Available for workshops"
   },
 
   {
     id: 3,
-    name: "Karthik Raj",
-    initials: "KR",
+    name: "Priya Devi",
+    initials: "PD",
+    photo: "",
     art: "Music",
-    experience: 3,
-    location: "Coimbatore",
-    skills: [
-      "Drumming",
-      "Folk Music",
-      "Rhythm",
-      "Live Performance",
-      "Music Theory",
-      "Training"
-    ],
-    description:
-      "Karthik Raj is a musician with experience in traditional and contemporary music."
-  },
-
-  {
-    id: 4,
-    name: "Meena Lakshmi",
-    initials: "ML",
-    art: "Singing",
-    experience: 2,
-    location: "Trichy",
-    skills: [
-      "Folk Singing",
-      "Vocal Training",
-      "Traditional Songs",
-      "Stage Singing",
-      "Voice Control",
-      "Music"
-    ],
-    description:
-      "Meena Lakshmi is a singer interested in traditional Tamil folk music."
-  },
-
-  {
-    id: 5,
-    name: "Vijay Anand",
-    initials: "VA",
-    art: "Painting",
     experience: 7,
-    location: "Salem",
+    location: "Coimbatore",
+
     skills: [
-      "Portrait Art",
-      "Traditional Art",
-      "Sketching",
-      "Digital Art",
-      "Color Theory",
-      "Illustration"
+      "Folk Music",
+      "Vocal Training",
+      "Stage Performance",
+      "Traditional Music",
+      "Teaching",
+      "Music Direction"
     ],
+
     description:
-      "Vijay Anand is an experienced artist specializing in traditional and modern painting."
+      "Experienced traditional music artist with a passion for teaching and preserving cultural music.",
+
+    availability: "Available for events"
   }
 
 ];
 
 
-/* VARIABLES */
+/* ==========================================
+   DOM ELEMENTS
+========================================== */
+
+const artistCard = document.getElementById("artistCard");
+
+const artistPhoto = document.getElementById("artistPhoto");
+const artistInitials = document.getElementById("artistInitials");
+
+const artistName = document.getElementById("artistName");
+const artistExperience = document.getElementById("artistExperience");
+const artistSkills = document.getElementById("artistSkills");
+
+const artistArt = document.getElementById("artistArt");
+const artistLocation = document.getElementById("artistLocation");
+
+const currentArtist = document.getElementById("currentArtist");
+const totalArtists = document.getElementById("totalArtists");
+
+const searchInput = document.getElementById("artistSearch");
+const artFilter = document.getElementById("artFilter");
+const experienceFilter = document.getElementById("experienceFilter");
+
+const searchResult = document.getElementById("searchResult");
+
+const prevButton = document.getElementById("prevArtist");
+const nextButton = document.getElementById("nextArtist");
+
+const infoButton = document.getElementById("infoButton");
+const infoOverlay = document.getElementById("infoOverlay");
+const closeInfo = document.getElementById("closeInfo");
+
+
+/* ==========================================
+   STATE
+========================================== */
 
 let filteredArtists = [...artists];
 
 let currentIndex = 0;
 
-const artistCard = document.getElementById("artistCard");
 
-const artistName = document.getElementById("artistName");
-const artistInitials = document.getElementById("artistInitials");
-const artistArt = document.getElementById("artistArt");
-const artistLocation = document.getElementById("artistLocation");
+/* ==========================================
+   EXPERIENCE FILTER
+========================================== */
 
-const experienceBadge = document.getElementById("experienceBadge");
+function matchesExperience(experience, filter) {
 
-const skillsList = document.getElementById("skillsList");
-
-const resultCount = document.getElementById("resultCount");
-
-const noResults = document.getElementById("noResults");
-
-const sliderIndicators =
-  document.getElementById("sliderIndicators");
-
-
-/* SKILL COLORS */
-
-const skillColors = [
-  "#d6d6d6",
-  "#ed6565",
-  "#62a77b",
-  "#e6d34e",
-  "#3978e8",
-  "#a77be0"
-];
-
-
-/* EXPERIENCE CATEGORY */
-
-function getExperienceLevel(years) {
-
-  if (years <= 2) {
-    return "beginner";
+  if (filter === "beginner") {
+    return experience >= 0 && experience <= 2;
   }
 
-  if (years <= 5) {
-    return "intermediate";
+  if (filter === "intermediate") {
+    return experience >= 3 && experience <= 5;
   }
 
-  return "expert";
+  if (filter === "advanced") {
+    return experience >= 6;
+  }
 
+  return true;
 }
 
 
-/* DISPLAY ARTIST */
-
-function showArtist(index) {
-
-  if (!filteredArtists.length) return;
-
-  currentIndex =
-    (index + filteredArtists.length) % filteredArtists.length;
-
-  const artist = filteredArtists[currentIndex];
-
-  artistCard.classList.add("changing");
-
-  setTimeout(() => {
-
-    artistName.textContent = artist.name;
-
-    artistInitials.textContent = artist.initials;
-
-    artistArt.textContent = artist.art;
-
-    artistLocation.textContent = artist.location;
-
-    experienceBadge.textContent =
-      artist.experience + " Years";
-
-    // Generate skills
-
-    skillsList.innerHTML = "";
-
-    artist.skills.forEach((skill, index) => {
-
-      const skillElement = document.createElement("div");
-
-      skillElement.className = "skill";
-
-      const skillText = document.createElement("span");
-      skillText.textContent = skill;
-
-      const dot = document.createElement("span");
-
-      dot.className = "skill-dot";
-
-      dot.style.background =
-        skillColors[index % skillColors.length];
-
-      skillElement.appendChild(skillText);
-      skillElement.appendChild(dot);
-
-      skillsList.appendChild(skillElement);
-
-    });
-
-    updateIndicators();
-
-    artistCard.classList.remove("changing");
-
-  }, 180);
-
-}
-
-
-/* SLIDER INDICATORS */
-
-function updateIndicators() {
-
-  sliderIndicators.innerHTML = "";
-
-  filteredArtists.forEach((artist, index) => {
-
-    const indicator = document.createElement("button");
-
-    indicator.className =
-      index === currentIndex
-        ? "indicator active"
-        : "indicator";
-
-    indicator.setAttribute(
-      "aria-label",
-      "Show " + artist.name
-    );
-
-    indicator.addEventListener("click", () => {
-      showArtist(index);
-    });
-
-    sliderIndicators.appendChild(indicator);
-
-  });
-
-}
-
-
-/* NEXT ARTIST */
-
-document.getElementById("nextBtn")
-  .addEventListener("click", () => {
-
-    showArtist(currentIndex + 1);
-
-  });
-
-
-/* PREVIOUS ARTIST */
-
-document.getElementById("prevBtn")
-  .addEventListener("click", () => {
-
-    showArtist(currentIndex - 1);
-
-  });
-
-
-/* SEARCH AND FILTER */
+/* ==========================================
+   SEARCH AND FILTER
+========================================== */
 
 function filterArtists() {
 
-  const searchValue =
-    document.getElementById("searchInput")
-      .value.toLowerCase().trim();
+  const searchValue = searchInput.value
+    .trim()
+    .toLowerCase();
 
-  const artValue =
-    document.getElementById("artFilter").value;
-
-  const experienceValue =
-    document.getElementById("experienceFilter").value;
-
+  const selectedArt = artFilter.value;
+  const selectedExperience = experienceFilter.value;
 
   filteredArtists = artists.filter(artist => {
 
+    const searchableText = [
+      artist.name,
+      artist.art,
+      artist.location,
+      artist.description,
+      ...artist.skills
+    ].join(" ").toLowerCase();
+
     const matchesSearch =
-
-      artist.name.toLowerCase().includes(searchValue) ||
-
-      artist.art.toLowerCase().includes(searchValue) ||
-
-      artist.location.toLowerCase().includes(searchValue) ||
-
-      artist.skills.some(skill =>
-        skill.toLowerCase().includes(searchValue)
-      );
-
+      searchableText.includes(searchValue);
 
     const matchesArt =
-      !artValue || artist.art === artValue;
+      !selectedArt ||
+      artist.art.toLowerCase() === selectedArt.toLowerCase();
 
-
-    const matchesExperience =
-      !experienceValue ||
-      getExperienceLevel(artist.experience) === experienceValue;
-
+    const matchesExperienceFilter =
+      matchesExperience(
+        artist.experience,
+        selectedExperience
+      );
 
     return (
       matchesSearch &&
       matchesArt &&
-      matchesExperience
+      matchesExperienceFilter
     );
 
   });
 
-
   currentIndex = 0;
 
-  updateDisplay();
+  renderArtist();
 
 }
 
 
-/* UPDATE DISPLAY */
+/* ==========================================
+   DISPLAY ARTIST
+========================================== */
 
-function updateDisplay() {
+function renderArtist() {
 
-  if (filteredArtists.length > 0) {
+  totalArtists.textContent =
+    String(filteredArtists.length).padStart(2, "0");
 
-    artistCard.style.display = "block";
+  searchResult.textContent =
+    `${filteredArtists.length} artist(s) found`;
 
-    document.querySelector(".artist-wrapper").style.display = "flex";
-
-    document.getElementById("prevBtn").style.display = "grid";
-
-    document.getElementById("nextBtn").style.display = "grid";
-
-    noResults.style.display = "none";
-
-    sliderIndicators.style.display = "flex";
-
-    showArtist(0);
-
-  } else {
+  if (filteredArtists.length === 0) {
 
     artistCard.style.display = "none";
 
-    document.querySelector(".artist-wrapper").style.display = "none";
+    document.querySelector(".artist-empty")?.remove();
 
-    sliderIndicators.style.display = "none";
+    const emptyMessage = document.createElement("div");
 
-    noResults.style.display = "block";
+    emptyMessage.className = "artist-empty";
+
+    emptyMessage.textContent =
+      "No artists found. Try another search or filter.";
+
+    document.querySelector(".artist-stage")
+      .appendChild(emptyMessage);
+
+    prevButton.style.display = "none";
+    nextButton.style.display = "none";
+    infoButton.style.display = "none";
+
+    currentArtist.textContent = "00";
+
+    return;
+  }
+
+  document.querySelector(".artist-empty")?.remove();
+
+  artistCard.style.display = "";
+
+  prevButton.style.display = "";
+  nextButton.style.display = "";
+  infoButton.style.display = "";
+
+  const artist = filteredArtists[currentIndex];
+
+  /* NAME */
+
+  artistName.textContent = artist.name;
+
+  /* INITIALS */
+
+  artistInitials.textContent = artist.initials;
+
+  /* PROFILE PHOTO */
+
+  if (artist.photo && artist.photo.trim() !== "") {
+
+    artistPhoto.style.backgroundImage =
+      `url("${artist.photo}")`;
+
+    artistPhoto.classList.add("has-image");
+
+  } else {
+
+    artistPhoto.style.backgroundImage = "none";
+
+    artistPhoto.classList.remove("has-image");
 
   }
 
-  resultCount.textContent =
-    filteredArtists.length +
-    (filteredArtists.length === 1 ? " artist found" : " artists found");
+  /* EXPERIENCE */
+
+  artistExperience.textContent = artist.experience;
+
+  /* ART FORM */
+
+  artistArt.textContent = artist.art;
+
+  /* LOCATION */
+
+  artistLocation.textContent = artist.location;
+
+  /* SKILLS */
+
+  artistSkills.innerHTML = "";
+
+  artist.skills.forEach(skill => {
+
+    const pill = document.createElement("div");
+
+    pill.className = "skill-pill";
+
+    const skillText = document.createElement("span");
+    skillText.textContent = skill;
+
+    const dot = document.createElement("span");
+    dot.className = "skill-dot";
+
+    pill.append(skillText, dot);
+
+    artistSkills.appendChild(pill);
+
+  });
+
+  /* COUNTER */
+
+  currentArtist.textContent =
+    String(currentIndex + 1).padStart(2, "0");
+
+  /* INFO POPUP DATA */
+
+  document.getElementById("infoArtistName").textContent =
+    artist.name;
+
+  document.getElementById("artistDescription").textContent =
+    artist.description;
+
+  document.getElementById("artistAvailability").textContent =
+    artist.availability;
 
 }
 
 
-/* SEARCH BUTTON */
+/* ==========================================
+   NEXT ARTIST
+========================================== */
 
-document.getElementById("searchBtn")
-  .addEventListener("click", filterArtists);
+function nextArtist() {
 
+  if (filteredArtists.length <= 1) return;
 
-/* SEARCH WHILE TYPING */
+  currentIndex =
+    (currentIndex + 1) % filteredArtists.length;
 
-document.getElementById("searchInput")
-  .addEventListener("input", filterArtists);
+  renderArtist();
 
-
-/* ART FILTER */
-
-document.getElementById("artFilter")
-  .addEventListener("change", filterArtists);
+}
 
 
-/* EXPERIENCE FILTER */
+/* ==========================================
+   PREVIOUS ARTIST
+========================================== */
 
-document.getElementById("experienceFilter")
-  .addEventListener("change", filterArtists);
+function previousArtist() {
+
+  if (filteredArtists.length <= 1) return;
+
+  currentIndex =
+    (currentIndex - 1 + filteredArtists.length)
+    % filteredArtists.length;
+
+  renderArtist();
+
+}
 
 
-/* CLEAR FILTERS */
+/* ==========================================
+   BUTTON EVENTS
+========================================== */
 
-document.getElementById("clearFilters")
+nextButton.addEventListener("click", nextArtist);
+
+prevButton.addEventListener("click", previousArtist);
+
+
+/* ==========================================
+   SEARCH EVENTS
+========================================== */
+
+searchInput.addEventListener("input", filterArtists);
+
+artFilter.addEventListener("change", filterArtists);
+
+experienceFilter.addEventListener("change", filterArtists);
+
+
+/* ==========================================
+   RESET FILTERS
+========================================== */
+
+document.getElementById("resetFilters")
   .addEventListener("click", () => {
 
-    document.getElementById("searchInput").value = "";
+    searchInput.value = "";
 
-    document.getElementById("artFilter").value = "";
+    artFilter.value = "";
 
-    document.getElementById("experienceFilter").value = "";
+    experienceFilter.value = "";
 
     filteredArtists = [...artists];
 
-    updateDisplay();
+    currentIndex = 0;
+
+    renderArtist();
 
   });
 
 
-/* RESET BUTTON */
+/* ==========================================
+   INFORMATION POPUP
+========================================== */
 
-document.getElementById("resetBtn")
-  .addEventListener("click", () => {
+infoButton.addEventListener("click", () => {
 
-    document.getElementById("searchInput").value = "";
+  infoOverlay.classList.add("active");
 
-    document.getElementById("artFilter").value = "";
+});
 
-    document.getElementById("experienceFilter").value = "";
+closeInfo.addEventListener("click", () => {
 
-    filteredArtists = [...artists];
+  infoOverlay.classList.remove("active");
 
-    updateDisplay();
+});
 
-  });
+infoOverlay.addEventListener("click", event => {
 
+  if (event.target === infoOverlay) {
 
-/* INFORMATION MODAL */
+    infoOverlay.classList.remove("active");
 
-const infoModal = document.getElementById("infoModal");
+  }
 
-document.getElementById("infoBtn")
-  .addEventListener("click", () => {
+});
 
-    if (!filteredArtists.length) return;
+document.addEventListener("keydown", event => {
 
-    const artist = filteredArtists[currentIndex];
+  if (event.key === "Escape") {
 
-    document.getElementById("modalName").textContent =
-      artist.name;
-
-    document.getElementById("modalDescription").textContent =
-      artist.description;
-
-    document.getElementById("modalArt").textContent =
-      artist.art;
-
-    document.getElementById("modalExperience").textContent =
-      artist.experience + " Years";
-
-    document.getElementById("modalLocation").textContent =
-      artist.location;
-
-    infoModal.classList.add("show");
-
-  });
-
-
-/* CLOSE MODAL */
-
-document.getElementById("closeModal")
-  .addEventListener("click", () => {
-
-    infoModal.classList.remove("show");
-
-  });
-
-
-/* CLICK OUTSIDE MODAL */
-
-infoModal.addEventListener("click", (event) => {
-
-  if (event.target === infoModal) {
-
-    infoModal.classList.remove("show");
+    infoOverlay.classList.remove("active");
 
   }
 
 });
 
 
-/* MOBILE MENU */
+/* ==========================================
+   MOBILE NAVIGATION
+========================================== */
 
-document.getElementById("menuToggle")
-  .addEventListener("click", () => {
+const menuBtn = document.getElementById("menuBtn");
 
-    document.getElementById("nav")
-      .classList.toggle("open");
+const mobileNav = document.getElementById("mobileNav");
 
-  });
+menuBtn.addEventListener("click", () => {
 
+  const isOpen = mobileNav.classList.toggle("active");
 
-/* CLOSE MENU AFTER CLICK */
+  menuBtn.setAttribute("aria-expanded", isOpen);
 
-document.querySelectorAll(".nav a").forEach(link => {
+  menuBtn.setAttribute(
+    "aria-label",
+    isOpen ? "Close Navigation" : "Open Navigation"
+  );
+
+  menuBtn.textContent = isOpen ? "✕" : "☰";
+
+});
+
+mobileNav.querySelectorAll("a").forEach(link => {
 
   link.addEventListener("click", () => {
 
-    document.getElementById("nav")
-      .classList.remove("open");
+    mobileNav.classList.remove("active");
+
+    menuBtn.setAttribute("aria-expanded", "false");
+
+    menuBtn.textContent = "☰";
 
   });
 
 });
 
 
-/* INITIALIZE */
+/* ==========================================
+   MOBILE SWIPE SUPPORT
+========================================== */
 
-updateDisplay();
+let touchStartX = 0;
+
+const artistStage = document.querySelector(".artist-stage");
+
+artistStage.addEventListener("touchstart", event => {
+
+  touchStartX = event.changedTouches[0].screenX;
+
+}, { passive: true });
+
+
+artistStage.addEventListener("touchend", event => {
+
+  const touchEndX = event.changedTouches[0].screenX;
+
+  const difference = touchEndX - touchStartX;
+
+  if (Math.abs(difference) < 50) return;
+
+  if (difference < 0) {
+
+    nextArtist();
+
+  } else {
+
+    previousArtist();
+
+  }
+
+}, { passive: true });
+
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
+renderArtist();

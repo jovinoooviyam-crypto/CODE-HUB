@@ -4,228 +4,300 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team Unity | Artist Directory</title>
+
+  <title>Artists | Team Unity</title>
+  <meta name="description" content="Discover artists, traditional performers and creative talents from Team Unity.">
+
+  <link rel="icon" type="image/png" href="src/UNITY_LOGO_512x512.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
+  <link rel="stylesheet" href="styles/style.css">
   <link rel="stylesheet" href="styles/profiles.css">
+
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <header class="header">
-    <div class="header-inner">
+<!-- ================= HEADER ================= -->
 
-      <a href="#" class="brand">
-        <div class="brand-logo">TU</div>
+<header class="site-header">
+  <div class="container nav-wrap">
 
-        <div class="brand-name">
-          <span>TEAM</span>
-          <strong>UNITY</strong>
-        </div>
-      </a>
+    <a class="brand" href="index.html" aria-label="Team Unity Home">
+      <span class="brand-mark">
+        <img src="src/UNITY_LOGO_512x512.png" alt="Team Unity Logo">
+      </span>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <span class="brand-text">
+        <b>TEAM</b>
+        <small>UNITY</small>
+      </span>
+    </a>
 
-      <nav class="nav" id="nav">
-        <a href="#who">Who Are We</a>
-        <a href="#works">Our Works</a>
-        <a href="#projects">Projects</a>
-        <a href="#join">Join With Us</a>
-        <a href="#contact">Contact Us</a>
-        <a href="dashboard.html">Profile</a>
-      </nav>
+    <nav class="desktop-nav" aria-label="Main Navigation">
+      <a href="index.html#who">Who Are We</a>
+      <a href="index.html#works">Our Works</a>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#join">Join With Us</a>
+      <a href="index.html#contact">Contact Us</a>
+      <a href="profiles.html" class="active">Artists</a>
+    </nav>
 
-    </div>
-  </header>
+    <button class="profile-btn"
+            type="button"
+            aria-label="Login"
+            onclick="window.location.href='dashboard.html'">
+      <i class="fa fa-user-circle" aria-hidden="true"></i>
+    </button>
 
-
-  <!-- MAIN -->
-  <main>
-
-    <!-- ARTIST SECTION -->
-    <section class="artist-section" id="artists">
-
-      <div class="artist-wrapper">
-
-        <button class="slider-arrow prev" id="prevBtn" aria-label="Previous artist">
-          &#10094;
-        </button>
-
-        <article class="artist-card" id="artistCard">
-
-          <div class="card-inner">
-
-            <!-- PROFILE IMAGE -->
-            <div class="profile-image" id="profileImage">
-              <span id="artistInitials">AR</span>
-            </div>
-
-            <!-- ARTIST NAME -->
-            <div class="artist-name-section">
-              <label>Artist Name</label>
-              <h1 id="artistName">Artist Name</h1>
-            </div>
-
-            <!-- ARTIST DETAILS -->
-            <div class="artist-details">
-
-              <div class="detail-heading">
-                <h2>Skills / Experience</h2>
-                <span class="experience-badge" id="experienceBadge">
-                  5 Years
-                </span>
-              </div>
-
-              <div class="skills-list" id="skillsList">
-                <!-- JavaScript generates skills -->
-              </div>
-
-              <div class="artist-meta">
-                <div>
-                  <small>Art Form</small>
-                  <strong id="artistArt">Parai</strong>
-                </div>
-
-                <div>
-                  <small>Location</small>
-                  <strong id="artistLocation">Tamil Nadu</strong>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-        </article>
-
-        <button class="slider-arrow next" id="nextBtn" aria-label="Next artist">
-          &#10095;
-        </button>
-
-      </div>
-
-      <!-- SLIDER INDICATORS -->
-      <div class="slider-indicators" id="sliderIndicators"></div>
-
-      <!-- INFORMATION BUTTON -->
-      <button class="info-button" id="infoBtn" aria-label="Artist information">
-        i
-      </button>
-
-    </section>
-
-
-    <!-- SEARCH SECTION -->
-    <section class="search-section" id="search">
-
-      <div class="search-container">
-
-        <div class="search-box">
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Search artists..."
-            autocomplete="off"
-          >
-
-          <button id="searchBtn" aria-label="Search">
-            <span>&#9906;</span>
-          </button>
-        </div>
-
-        <div class="filter-heading">
-          <span>Filter</span>
-          <button id="clearFilters">Clear all</button>
-        </div>
-
-        <div class="filter-row">
-
-          <div class="filter-group">
-            <select id="artFilter">
-              <option value="">All Art Forms</option>
-              <option value="Parai">Parai</option>
-              <option value="Dance">Dance</option>
-              <option value="Music">Music</option>
-              <option value="Singing">Singing</option>
-              <option value="Painting">Painting</option>
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <select id="experienceFilter">
-              <option value="">All Experience</option>
-              <option value="beginner">0 - 2 Years</option>
-              <option value="intermediate">3 - 5 Years</option>
-              <option value="expert">6+ Years</option>
-            </select>
-          </div>
-
-        </div>
-
-        <p class="result-count" id="resultCount"></p>
-
-      </div>
-
-    </section>
-
-
-    <!-- ABOUT -->
-    <section class="about-section" id="about">
-      <h2>Discover Artists</h2>
-      <p>
-        Explore talented artists, their skills, experiences
-        and traditional art forms through Team Unity.
-      </p>
-    </section>
-
-
-    <!-- NO RESULTS -->
-    <div class="no-results" id="noResults">
-      <h2>No Artists Found</h2>
-      <p>Try another name or change your filters.</p>
-      <button id="resetBtn">Show All Artists</button>
-    </div>
-
-  </main>
-
-
-  <!-- INFO MODAL -->
-  <div class="modal" id="infoModal">
-    <div class="modal-content">
-
-      <button class="modal-close" id="closeModal">&times;</button>
-
-      <h2 id="modalName">Artist Information</h2>
-
-      <p id="modalDescription">
-        Artist information will appear here.
-      </p>
-
-      <div class="modal-details">
-        <p><strong>Art Form:</strong> <span id="modalArt"></span></p>
-        <p><strong>Experience:</strong> <span id="modalExperience"></span></p>
-        <p><strong>Location:</strong> <span id="modalLocation"></span></p>
-      </div>
-
-    </div>
+    <button class="menu-btn"
+            id="menuBtn"
+            type="button"
+            aria-label="Open Navigation"
+            aria-expanded="false">
+      ☰
+    </button>
   </div>
 
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="index.html#who">Who Are We</a>
+    <a href="index.html#works">Our Works</a>
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#join">Join With Us</a>
+    <a href="index.html#contact">Contact Us</a>
+    <a href="profiles.html">Artists</a>
+    <a href="dashboard.html">Profile</a>
+  </nav>
+</header>
 
-  <footer>
-    <p>© 2026 Team Unity. All Rights Reserved.</p>
-  </footer>
+
+<!-- ================= ARTIST PAGE ================= -->
+
+<main class="artist-page">
+
+  <section class="artist-section">
+
+    <div class="artist-heading">
+      <p>TEAM UNITY / CREATIVE COMMUNITY</p>
+      <h1>ARTIST <span>PROFILES</span></h1>
+      <p class="artist-subtitle">
+        Discover the people, skills and traditions behind our creative community.
+      </p>
+    </div>
 
 
-  <script src="scripts/profiles.js"></script>
+    <!-- ARTIST CAROUSEL -->
+
+    <div class="artist-stage">
+
+      <button class="artist-arrow prev-arrow"
+              id="prevArtist"
+              aria-label="Previous artist">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+
+      <article class="artist-card" id="artistCard">
+
+        <div class="artist-card-inner">
+
+          <!-- Profile Photo -->
+
+          <div class="artist-photo" id="artistPhoto">
+            <span id="artistInitials">AK</span>
+          </div>
+
+          <!-- Artist Name -->
+
+          <div class="artist-name-section">
+            <label>Artist Name</label>
+            <h2 id="artistName">Arun Kumar</h2>
+          </div>
+
+          <!-- Skills -->
+
+          <div class="artist-skills-section">
+
+            <div class="skills-heading">
+              <h3>Skills / Experience</h3>
+
+              <span class="experience-badge">
+                <b id="artistExperience">5</b>
+                <small>Years</small>
+              </span>
+            </div>
+
+            <div class="skills-list" id="artistSkills">
+              <!-- Dynamic skills -->
+            </div>
+
+            <!-- Additional Details -->
+
+            <div class="artist-details">
+              <div>
+                <small>Art Form</small>
+                <b id="artistArt">Parai</b>
+              </div>
+
+              <div>
+                <small>Location</small>
+                <b id="artistLocation">Chennai</b>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </article>
+
+      <button class="artist-arrow next-arrow"
+              id="nextArtist"
+              aria-label="Next artist">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+    </div>
+
+
+    <!-- ARTIST COUNTER -->
+
+    <div class="artist-counter">
+      <span id="currentArtist">01</span>
+      <span class="counter-line"></span>
+      <span id="totalArtists">03</span>
+    </div>
+
+
+    <!-- INFO BUTTON -->
+
+    <button class="artist-info-btn"
+            id="infoButton"
+            aria-label="Artist information">
+      <i class="fa-solid fa-info"></i>
+    </button>
+
+
+    <!-- INFO POPUP -->
+
+    <div class="artist-info-overlay" id="infoOverlay">
+
+      <div class="artist-info-popup">
+
+        <button class="info-close"
+                id="closeInfo"
+                aria-label="Close information">
+          &times;
+        </button>
+
+        <p>ARTIST INFORMATION</p>
+
+        <h2 id="infoArtistName">Artist Name</h2>
+
+        <p id="artistDescription">
+          Artist description will appear here.
+        </p>
+
+        <div class="info-extra">
+          <span>Contact / Availability</span>
+          <b id="artistAvailability">Available for events</b>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+
+    <section class="artist-search-panel">
+
+      <label for="artistSearch">Search Artists</label>
+
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input type="search"
+               id="artistSearch"
+               placeholder="Search artist name, skills or location...">
+      </div>
+
+      <h3>Filter</h3>
+
+      <div class="filter-row">
+
+        <select id="artFilter" aria-label="Filter by art form">
+          <option value="">All Art Forms</option>
+          <option value="Parai">Parai</option>
+          <option value="Dance">Dance</option>
+          <option value="Music">Music</option>
+          <option value="Painting">Painting</option>
+          <option value="Theatre">Theatre</option>
+        </select>
+
+        <select id="experienceFilter" aria-label="Filter by experience">
+          <option value="">All Experience</option>
+          <option value="beginner">0-2 Years</option>
+          <option value="intermediate">3-5 Years</option>
+          <option value="advanced">6+ Years</option>
+        </select>
+
+      </div>
+
+      <p class="search-result" id="searchResult" aria-live="polite"></p>
+
+      <button class="reset-filters" id="resetFilters">
+        Reset Filters
+      </button>
+
+    </section>
+
+  </section>
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer artist-footer">
+  <div class="container">
+
+    <a class="brand footer-brand" href="index.html">
+      <span class="brand-mark">
+        <img src="src/UNITY_LOGO_512x512.png" alt="Team Unity">
+      </span>
+
+      <span class="brand-text">
+        <b>TEAM</b>
+        <small>UNITY</small>
+      </span>
+    </a>
+
+    <p>
+      Team Unity brings artists and creative people together
+      to preserve, promote and celebrate art and culture.
+    </p>
+
+    <div class="artist-footer-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#join">Join Us</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+
+    <p class="artist-copyright">
+      © 2026 Team Unity. All rights reserved.
+    </p>
+
+  </div>
+</footer>
+
+
+<script src="scripts/profiles.js"></script>
 
 </body>
 </html>
