@@ -104,7 +104,7 @@ function floatHeart() {
                                                                                                                                                   ['G4', 0.75],
                                                                                                                                                     ['A4', 1],
                                                                                                                                                       ['G4', 2],
-                                                                                                                                                        ['C5', 1],
+                                                                                                                                                        ['C5', 0.75],
                                                                                                                                                           ['B4', 2],
 
                                                                                                                                                             // Happy birthday to you
