@@ -100,12 +100,12 @@ function floatHeart() {
 
                                                                                                                                             const melody = [
                                                                                                                                               // Happy birthday to you
-                                                                                                                                                ['G4', 0.75],
-                                                                                                                                                  ['G4', 0.75],
-                                                                                                                                                    ['A4', 1],
-                                                                                                                                                      ['G4', 1],
-                                                                                                                                                        ['C5', 1],
-                                                                                                                                                          ['B4', 2],
+                                                                                                                                                ['G4', 1],
+                                                                                                                                                  ['G4', 1],
+                                                                                                                                                    ['A4', 2],
+                                                                                                                                                      ['G4', 2],
+                                                                                                                                                        ['C5', 3],
+                                                                                                                                                          ['B4', 4],
 
                                                                                                                                                             // Happy birthday to you
                                                                                                                                                               ['G4', 0.75],
