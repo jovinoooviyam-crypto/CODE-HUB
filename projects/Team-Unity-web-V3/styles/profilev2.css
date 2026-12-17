@@ -8,4 +8,9 @@ body{
 .sub-container {
     padding: 20px;
     background: blue;
+    height: 100vh-20px;
+}
+
+.card {
+
 }
