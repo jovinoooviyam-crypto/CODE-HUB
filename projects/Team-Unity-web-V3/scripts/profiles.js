@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const validLevels = [
       "beginner",
       "intermediate",
-      "between-level",
+      "between",
       "advanced",
       "master"
     ];
