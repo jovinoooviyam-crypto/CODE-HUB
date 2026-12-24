@@ -246,29 +246,52 @@
 
         if (!filterBar) return;
 
-        const tags = ["all", ...getAllFilterTags()];
+        // ACTIVE FILTER: show only that keyword and a way back.
+        // All other keyword chips are hidden.
 
-        filterBar.innerHTML = tags.map(tag => {
+        if (activeFilter !== "all") {
 
-            const isActive = tag === activeFilter;
-
-            const label = tag === "all"
-                ? "All"
-                : labelFor(tag);
-
-            return `
+            filterBar.innerHTML = `
                 <button
                     type="button"
-                    class="filter-chip${isActive ? " active" : ""}"
-                    data-filter="${escapeHTML(tag)}"
-                    aria-pressed="${isActive ? "true" : "false"}"
+                    class="filter-chip active"
+                    data-filter="${escapeHTML(activeFilter)}"
+                    aria-pressed="true"
                 >
-                    ${escapeHTML(label)}
-                    <span class="filter-count">${countForFilter(tag)}</span>
+                    ${escapeHTML(labelFor(activeFilter))}
+                    <span class="filter-count">${countForFilter(activeFilter)}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="filter-chip filter-clear"
+                    data-filter="all"
+                    aria-pressed="false"
+                >
+                    Show all
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             `;
 
-        }).join("");
+            return;
+
+        }
+
+        // NO FILTER: show every keyword chip.
+
+        const tags = ["all", ...getAllFilterTags()];
+
+        filterBar.innerHTML = tags.map(tag => `
+            <button
+                type="button"
+                class="filter-chip${tag === activeFilter ? " active" : ""}"
+                data-filter="${escapeHTML(tag)}"
+                aria-pressed="${tag === activeFilter ? "true" : "false"}"
+            >
+                ${escapeHTML(tag === "all" ? "All" : labelFor(tag))}
+                <span class="filter-count">${countForFilter(tag)}</span>
+            </button>
+        `).join("");
 
     }
 
@@ -299,6 +322,22 @@
         }
 
         activeFilter = tag;
+
+        // Keep the URL in step so refresh and shared links keep the view.
+
+        const url = new URL(window.location.href);
+
+        if (tag === "all") {
+
+            url.searchParams.delete("filter");
+
+        } else {
+
+            url.searchParams.set("filter", tag);
+
+        }
+
+        window.history.replaceState({}, "", url);
 
         renderFilterBar();
         createProjectCards();

@@ -887,3 +887,14 @@
   font-weight: 600;
   color: var(--blue-700, #24407f);
 }
+
+/* Clear button shown while a filter is active */
+
+.filter-chip.filter-clear {
+  border-style: dashed;
+  color: var(--blue, #3354A5);
+}
+
+.filter-chip.filter-clear:hover {
+  background: var(--blue-050, #f1f4fa);
+}
