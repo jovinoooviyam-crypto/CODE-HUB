@@ -230,8 +230,8 @@ input {
   display: flex;
   flex-direction: column;
   position: absolute;
-  top: calc(100% + 10px);
-  right: 18px;
+  top: calc(100% + 0px);
+  right: 0px;
   width: 100%;
   padding: 15px;
   gap: 12px;
@@ -252,7 +252,7 @@ input {
 
 .mobile-nav a {
     text-decoration: none;
-    
+    color: #16264c;
 }
 
 .mobile-nav.active {
