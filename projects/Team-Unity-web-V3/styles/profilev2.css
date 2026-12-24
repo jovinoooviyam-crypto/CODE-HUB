@@ -94,30 +94,9 @@ button, select, input {
   display: block;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  line-height: 1;
-}
-
-.brand-text b {
-  display: block;
-  font-family: var(--body);
-  font-size: 13px;
-  font-weight: 600;
-  color: #16264c;
-  letter-spacing: 0.02em;
-}
-
-.brand-text small {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--display);
-  font-size: clamp(21px, 5vw, 27px);
-  color: #3354A5;
-  letter-spacing: 0.02em;
-}
+.brand-text { display: flex; flex-direction: column; justify-content: center; line-height: 1; transform: translateX(-5px);}
+.brand-text b { font-weight: bolder; font-family: 'Montserrat', sans-serif ; font-size: 0.8rem; letter-spacing: .02em; }
+.brand-text small { font-weight: bolder; font-family: 'Montserrat', sans-serif ; font-size: 1.2rem; color: var(--blue); letter-spacing: .02em; margin-top: 1px; }
 
 /* DESKTOP NAVIGATION */
 
