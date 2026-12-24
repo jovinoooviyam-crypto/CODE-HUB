@@ -60,66 +60,29 @@ window.EXPERIENCE_LEVELS = {
 window.TEAM_DATA = [
 
   {
-    name: "Arjun Raj",
-    role: "parai",
+    name: "Mani Pandian",
+    role: "Leader",
     photo: "src/MP-anna.jpg",
 
     skills: [
-      { name: "Drums", level: "lv5" },
-      { name: "Rhythm", level: "lv4" },
-      { name: "Stage", level: "lv3" },
-      { name: "Tuning", level: "lv2" },
-      { name: "Lead", level: "lv1" }
+      { name: "Parai", level: "lv5" },
+      { name: "oyil", level: "lv5" },
+      { name: "Lead", level: "lv5" },
+      { name: "Organizer", level: "lv5" },
+      { name: "Dance", level: "lv5" }
     ]
   },
 
   {
-    name: "Karthik Selvan",
-    role: "parai",
+    name: "Saran",
+    role: "Co-Lead",
     photo: "",
 
     skills: [
-      { name: "Drums", level: "lv4" },
-      { name: "Lead", level: "lv3" },
-      { name: "Vocals", level: "lv1" }
+      { name: "Parai", level: "lv5" },
+      { name: "Lead", level: "lv4" },
+      { name: "Dance", level: "lv4" },
+      { name: "Oyil", level: "lv4" }
     ]
   },
-
-  {
-    name: "Muthu Velan",
-    role: "nadaswaram",
-    photo: "",
-
-    skills: [
-      { name: "Reed", level: "lv1" },
-      { name: "Tuning", level: "lv2" }
-    ]
-  },
-
-  {
-    name: "Selvi Ananth",
-    role: "nadaswaram",
-    photo: "",
-
-    skills: [
-      { name: "Melody", level: "lv5" },
-      { name: "Stage", level: "lv4" },
-      { name: "Lead", level: "lv2" }
-    ]
-  },
-
-  {
-    name: "Ravi Kumar",
-    role: "thavil",
-    photo: "",
-
-    skills: [
-      { name: "Rhythm", level: "lv4" },
-      { name: "Drums", level: "lv5" },
-      { name: "Stage", level: "lv2" },
-      { name: "Tuning", level: "lv3" },
-      { name: "Lead", level: "lv1" }
-    ]
-  }
-
 ];
