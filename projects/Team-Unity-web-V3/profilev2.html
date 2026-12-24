@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Rye&display=swap"
           rel="stylesheet">
 
     <link rel="stylesheet" href="styles/profiles.css">
@@ -23,9 +23,9 @@
         <div class="nav-wrap">
 
             <a href="index.html" class="brand">
-                <span class="brand-mark">
-                    <img src="src/UNITY_LOGO_512x512.png" alt="Team Unity Logo">
-                </span>
+                <img src="src/UNITY_LOGO_512x512.png"
+                     alt="Team Unity Logo"
+                     class="brand-logo">
 
                 <span class="brand-text">
                     <b>TEAM</b>
@@ -57,36 +57,42 @@
     </header>
 
 
-    <!-- MAIN -->
+    <!-- ARTIST SECTION -->
     <main>
 
         <section class="artist-section" id="artists">
 
-            <!-- ARTIST CAROUSEL -->
             <div class="artist-carousel">
 
-                <button class="carousel-arrow prev" aria-label="Previous artist">
-                    &#10094;
+                <!-- PREVIOUS -->
+                <button class="carousel-arrow prev"
+                        type="button"
+                        aria-label="Previous artist">
+                    &lt;
                 </button>
+
 
                 <!-- ARTIST CARD -->
                 <article class="artist-card">
 
                     <div class="card-inner">
 
-                        <!-- ARTIST IMAGE -->
+                        <!-- IMAGE -->
                         <div class="artist-image">
-                            <img src="src/artist-placeholder.png"
-                                 alt="Artist profile">
+                            <span>img</span>
                         </div>
 
-                        <!-- ARTIST NAME -->
+
+                        <!-- NAME -->
                         <div class="artist-name-section">
-                            <h3>Artist Name</h3>
+
+                            <h3>Name</h3>
+
                             <div class="artist-name">
-                                Artist Name
                             </div>
+
                         </div>
+
 
                         <!-- SKILLS -->
                         <div class="skills-section">
@@ -97,58 +103,62 @@
 
                                 <div class="skills-grid">
 
-                                    <span class="skill">
-                                        <span>Parai Performance</span>
+                                    <div class="skill">
+                                        <span></span>
                                         <i class="level beginner"></i>
-                                    </span>
+                                    </div>
 
-                                    <span class="skill">
-                                        <span>Traditional Beats</span>
+                                    <div class="skill">
+                                        <span></span>
                                         <i class="level advanced"></i>
-                                    </span>
+                                    </div>
 
-                                    <span class="skill">
-                                        <span>Stage Performance</span>
+                                    <div class="skill">
+                                        <span></span>
                                         <i class="level intermediate"></i>
-                                    </span>
+                                    </div>
 
-                                    <span class="skill">
-                                        <span>Team Coordination</span>
+                                    <div class="skill">
+                                        <span></span>
                                         <i class="level master"></i>
-                                    </span>
+                                    </div>
 
-                                    <span class="skill">
-                                        <span>Folk Music</span>
+                                    <div class="skill">
+                                        <span></span>
                                         <i class="level between"></i>
-                                    </span>
+                                    </div>
 
-                                    <span class="skill">
-                                        <span>Teaching</span>
-                                        <i class="level master"></i>
-                                    </span>
+                                    <div class="skill">
+                                        <span></span>
+                                    </div>
 
                                 </div>
 
                             </div>
+
                         </div>
 
-                        <!-- BOTTOM INFORMATION -->
+
+                        <!-- EMPTY BOTTOM INFORMATION -->
                         <div class="artist-extra">
-                            <!-- Add your artist information here later -->
                         </div>
 
                     </div>
 
                 </article>
 
-                <button class="carousel-arrow next" aria-label="Next artist">
-                    &#10095;
+
+                <!-- NEXT -->
+                <button class="carousel-arrow next"
+                        type="button"
+                        aria-label="Next artist">
+                    &gt;
                 </button>
 
             </div>
 
 
-            <!-- INFORMATION BUTTON -->
+            <!-- FLOATING INFORMATION BUTTON -->
             <details class="info-control">
 
                 <summary aria-label="Experience colour information">
@@ -191,39 +201,47 @@
         </section>
 
 
-        <!-- SEARCH AND FILTER -->
+        <!-- SEARCH SECTION -->
         <section class="search-section" id="search">
 
             <div class="search-box">
 
                 <input
                     type="search"
-                    placeholder="Search artists..."
+                    placeholder="search"
                     aria-label="Search artists">
 
             </div>
 
+
             <h4>Filter</h4>
+
 
             <div class="filter-row">
 
-                <select aria-label="Filter by art form">
-                    <option value="">Art Form</option>
-                    <option>Parai</option>
-                    <option>Traditional Dance</option>
-                    <option>Folk Music</option>
-                    <option>Music</option>
-                    <option>Drama</option>
-                </select>
+                <div class="select-wrap">
+                    <select aria-label="Art form">
+                        <option value="">parai</option>
+                        <option>Traditional Dance</option>
+                        <option>Folk Music</option>
+                        <option>Music</option>
+                        <option>Drama</option>
+                    </select>
+                    <span class="select-arrow">V</span>
+                </div>
 
-                <select aria-label="Filter by experience">
-                    <option value="">Experience</option>
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Between Intermediate & Advanced</option>
-                    <option>Advanced</option>
-                    <option>Master</option>
-                </select>
+
+                <div class="select-wrap">
+                    <select aria-label="Experience">
+                        <option value="">Experience</option>
+                        <option>Beginner</option>
+                        <option>Intermediate</option>
+                        <option>Between Intermediate & Advanced</option>
+                        <option>Advanced</option>
+                        <option>Master</option>
+                    </select>
+                    <span class="select-arrow">V</span>
+                </div>
 
             </div>
 
