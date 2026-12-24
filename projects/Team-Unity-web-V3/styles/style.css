@@ -291,6 +291,7 @@ button { font-family: inherit; cursor: pointer; }
   gap: 0;
 
   background: #ffffff;
+  border-bottom: 2px solid #E6E196;
   border: 1.5px solid var(--yellow);
   border-radius: 16px;
 
