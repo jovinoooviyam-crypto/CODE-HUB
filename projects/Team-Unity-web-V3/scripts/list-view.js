@@ -169,4 +169,24 @@
 
   render();
 
+  // FIXED INFO POPUP
+
+  const infoBtn = document.getElementById("listInfoBtn");
+  const infoPanel = document.getElementById("listInfoPanel");
+
+  infoBtn.addEventListener("click", event => {
+    event.stopPropagation();
+
+    const willOpen = infoPanel.hidden;
+    infoPanel.hidden = !willOpen;
+    infoBtn.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  document.addEventListener("click", event => {
+    if (!infoPanel.contains(event.target) && event.target !== infoBtn) {
+      infoPanel.hidden = true;
+      infoBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
 })();
