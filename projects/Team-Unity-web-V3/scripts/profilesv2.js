@@ -5,8 +5,6 @@
 ==================================================
 */
 
-// LOAD DATA
-
 const TEAM = window.TEAM_DATA || [];
 const LEVELS = window.EXPERIENCE_LEVELS || {};
 
@@ -16,37 +14,25 @@ const SLOTS = 6;
 // HTML ELEMENTS
 
 const el = {
-
   card: document.querySelector(".card"),
-
   avatar: document.getElementById("avatar"),
-
   nameField: document.getElementById("nameField"),
-
   skills: document.getElementById("skills"),
 
   prev: document.getElementById("prevBtn"),
-
   next: document.getElementById("nextBtn"),
 
   search: document.getElementById("searchInput"),
-
   role: document.getElementById("roleFilter"),
-
   exp: document.getElementById("expFilter"),
 
   menuBtn: document.getElementById("menuBtn"),
-
   menuPanel: document.getElementById("menuPanel"),
 
   infoBtn: document.getElementById("infoBtn"),
-
   infoPanel: document.getElementById("infoPanel")
-
 };
 
-
-// STATE
 
 let index = 0;
 let animating = false;
@@ -65,39 +51,29 @@ function matchesExperience(member, level) {
 }
 
 
-// SEARCH FILTER
+// SEARCH
 
 function matchesSearch(member, query) {
 
   if (!query) return true;
 
-  const nameMatch = member.name
-    .toLowerCase()
-    .includes(query);
+  if (member.name.toLowerCase().includes(query))
+    return true;
 
-  const roleMatch = member.role
-    .toLowerCase()
-    .includes(query);
+  if (member.role.toLowerCase().includes(query))
+    return true;
 
-  const skillMatch = member.skills.some(skill => {
-
-    const skillName = skill.name.toLowerCase();
+  return member.skills.some(skill => {
 
     const level = LEVELS[skill.level];
 
-    const levelName = level
-      ? level.label.toLowerCase()
-      : "";
-
     return (
-      skillName.includes(query) ||
+      skill.name.toLowerCase().includes(query) ||
       skill.level.includes(query) ||
-      levelName.includes(query)
+      (level && level.label.toLowerCase().includes(query))
     );
 
   });
-
-  return nameMatch || roleMatch || skillMatch;
 
 }
 
@@ -106,9 +82,7 @@ function matchesSearch(member, query) {
 
 function filteredMembers() {
 
-  const query = el.search.value
-    .trim()
-    .toLowerCase();
+  const query = el.search.value.trim().toLowerCase();
 
   const role = el.role.value;
 
@@ -117,13 +91,9 @@ function filteredMembers() {
   return TEAM.filter(member => {
 
     return (
-
       (!role || member.role === role) &&
-
       matchesExperience(member, experience) &&
-
       matchesSearch(member, query)
-
     );
 
   });
@@ -159,22 +129,15 @@ function renderChips(skills) {
 
       dot.className = "dot";
 
-      if (level) {
+      dot.style.backgroundColor = level
+        ? level.color
+        : "#9e9e9e";
 
-        dot.style.backgroundColor = level.color;
-
-        chip.title = `${skill.name} - ${level.label}`;
-
-      } else {
-
-        dot.style.backgroundColor = "#bdbdbd";
-
-        chip.title = skill.name;
-
-      }
+      chip.title = level
+        ? `${skill.name} - ${level.label}`
+        : skill.name;
 
       chip.appendChild(text);
-
       chip.appendChild(dot);
 
     }
@@ -186,7 +149,7 @@ function renderChips(skills) {
 }
 
 
-// RENDER ARTIST IMAGE
+// RENDER AVATAR
 
 function renderAvatar(member) {
 
@@ -211,17 +174,13 @@ function renderAvatar(member) {
 }
 
 
-// RENDER ARTIST CARD
+// RENDER CARD
 
 function render() {
 
   const list = filteredMembers();
 
-  if (index >= list.length) {
-
-    index = 0;
-
-  }
+  if (index >= list.length) index = 0;
 
   const member = list[index];
 
@@ -234,7 +193,6 @@ function render() {
     renderChips([]);
 
     el.prev.disabled = true;
-
     el.next.disabled = true;
 
     return;
@@ -250,7 +208,6 @@ function render() {
   const single = list.length <= 1;
 
   el.prev.disabled = single;
-
   el.next.disabled = single;
 
 }
@@ -297,7 +254,7 @@ function changeTo(newIndex, direction) {
 }
 
 
-// NEXT / PREVIOUS ARTIST
+// NAVIGATION
 
 function step(direction) {
 
@@ -313,19 +270,9 @@ function step(direction) {
 }
 
 
-// BUTTON NAVIGATION
+el.prev.addEventListener("click", () => step(-1));
 
-el.prev.addEventListener("click", () => {
-
-  step(-1);
-
-});
-
-el.next.addEventListener("click", () => {
-
-  step(1);
-
-});
+el.next.addEventListener("click", () => step(1));
 
 
 // KEYBOARD NAVIGATION
@@ -338,17 +285,9 @@ document.addEventListener("keydown", event => {
     event.target.isContentEditable
   ) return;
 
-  if (event.key === "ArrowLeft") {
+  if (event.key === "ArrowLeft") step(-1);
 
-    step(-1);
-
-  }
-
-  if (event.key === "ArrowRight") {
-
-    step(1);
-
-  }
+  if (event.key === "ArrowRight") step(1);
 
 });
 
@@ -382,40 +321,24 @@ el.card.addEventListener("touchend", event => {
 }, { passive: true });
 
 
-// SEARCH
+// SEARCH AND FILTER EVENTS
 
-el.search.addEventListener("input", () => {
-
-  index = 0;
-
-  render();
-
-});
-
-
-// ROLE FILTER
-
-el.role.addEventListener("change", () => {
+function updateFilters() {
 
   index = 0;
 
   render();
 
-});
+}
+
+el.search.addEventListener("input", updateFilters);
+
+el.role.addEventListener("change", updateFilters);
+
+el.exp.addEventListener("change", updateFilters);
 
 
-// EXPERIENCE FILTER
-
-el.exp.addEventListener("change", () => {
-
-  index = 0;
-
-  render();
-
-});
-
-
-// MENU BUTTON
+// MENU
 
 el.menuBtn.addEventListener("click", () => {
 
@@ -429,8 +352,6 @@ el.menuBtn.addEventListener("click", () => {
 });
 
 
-// CLOSE MENU WHEN CLICKING OUTSIDE
-
 document.addEventListener("click", event => {
 
   if (
@@ -440,17 +361,14 @@ document.addEventListener("click", event => {
 
     el.menuPanel.classList.remove("open");
 
-    el.menuBtn.setAttribute(
-      "aria-expanded",
-      "false"
-    );
+    el.menuBtn.setAttribute("aria-expanded", "false");
 
   }
 
 });
 
 
-// INFORMATION BUTTON
+// INFORMATION POPUP
 
 el.infoBtn.addEventListener("click", event => {
 
@@ -468,8 +386,6 @@ el.infoBtn.addEventListener("click", event => {
 });
 
 
-// CLOSE INFORMATION POPUP WHEN CLICKING OUTSIDE
-
 document.addEventListener("click", event => {
 
   if (
@@ -479,16 +395,13 @@ document.addEventListener("click", event => {
 
     el.infoPanel.hidden = true;
 
-    el.infoBtn.setAttribute(
-      "aria-expanded",
-      "false"
-    );
+    el.infoBtn.setAttribute("aria-expanded", "false");
 
   }
 
 });
 
 
-// INITIALISE WEBSITE
+// INITIALISE
 
 render();
