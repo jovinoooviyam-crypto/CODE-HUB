@@ -196,7 +196,7 @@ button, select, input { font: inherit; }
   content: "";
   position: absolute;
   inset: 0;
-  background: #dfe6f3;
+  background: #dfe6f300;
   border-radius: 26px;
   transform: translate(8px, 8px) rotate(2deg);
   z-index: -1;
