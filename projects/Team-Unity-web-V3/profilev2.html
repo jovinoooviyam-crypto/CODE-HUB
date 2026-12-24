@@ -17,36 +17,50 @@
 
 <body>
 
-  <header class="topbar">
+  <!-- =========================
+       HEADER
+  ========================== -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <!-- Logo -->
+      <a class="brand" href="#home" aria-label="Team Unity Home">
+        <span class="brand-mark"><img src="src/UNITY_LOGO_512x512.png" alt=""></span>
+        <span class="brand-text">
+          <b>Team</b>
+          <small>UNITY</small>
+        </span>
+      </a>
 
-    <div class="brand">
-      <div class="logo" aria-hidden="true">UNITY</div>
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <a href="#who">Who Are We</a>
+        <a href="#works">Our Works</a>
+        <a href="#projects">Projects</a>
+        <a href="#join">Join With Us</a>
+        <a href="#contact">Contact Us</a>
+      </nav>
 
-      <div class="brand-text">
-        <span class="small">TEAM</span>
-        <span class="big">UNITY</span>
-      </div>
+      <!-- Profile -->
+      <button class="profile-btn" id="indexProfileButton" type="button" aria-label="Login" onclick="window.location.href='dashboard.html'">
+        <img id="indexProfilePhoto" class="index-profile-photo" alt="Profile picture" hidden>
+        <i id="indexDefaultProfileIcon" class="fa fa-user-circle" aria-hidden="true"></i>
+      </button>
+      <!-- <div class="placeholder" class="profile-btn"></div> -->
+
+      <!-- Mobile Menu -->
+      <button class="menu-btn" id="menuBtn" aria-label="Open Navigation" aria-expanded="false">☰</button>
     </div>
 
-    <button
-      class="menu-btn"
-      id="menuBtn"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="menuPanel"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <nav class="menu-panel" id="menuPanel">
-      <a href="#">Home</a>
-      <a href="#">Team</a>
-      <a href="#">Skills</a>
-      <a href="#">Contact</a>
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+      <a href="#who">Who Are We</a>
+      <a href="#works">Our Works</a>
+      <a href="#projects">Projects</a>
+      <a href="#join">Join With Us</a>
+      <a href="#contact">Contact Us</a>
+      <a href="dashboard.html">Profile</a>
+      <a href="profiles.html">Artist's</a>
     </nav>
-
   </header>
 
 
