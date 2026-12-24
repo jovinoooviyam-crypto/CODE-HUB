@@ -292,7 +292,7 @@ button { font-family: inherit; cursor: pointer; }
   gap: 0;
 
   background: #ffffff;
-  border: 1.5px solid var(--yellow);
+  border: 2px solid var(--yellow);
   border-radius: 16px;
 
   box-shadow: 0 12px 35px rgba(22, 38, 76, 0.25);
