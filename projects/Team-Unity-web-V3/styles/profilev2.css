@@ -859,3 +859,20 @@ select:focus-visible {
   z-index: 99999;
   isolation: isolate;
 }
+
+/* KEEP FLOATING BUTTON ABOVE THE CAROUSEL */
+
+.top-float-btn {
+  position: fixed !important;
+  top: 85px;
+  right: 18px;
+
+  z-index: 2147483647 !important;
+
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto;
+
+  isolation: isolate;
+}
