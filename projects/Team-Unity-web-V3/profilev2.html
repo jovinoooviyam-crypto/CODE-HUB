@@ -1,40 +1,34 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
   <title>Team Unity</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles/profilev2.css">
+  <link rel="stylesheet" href="styles/list-view.css">
 </head>
 
 <body>
 
-  <!-- HEADER -->
+  <!-- HEADER (unchanged) -->
   <header class="site-header">
-
     <div class="container nav-wrap">
 
-      <!-- LOGO -->
       <a class="brand" href="#home" aria-label="Team Unity Home">
         <span class="brand-mark">
           <img src="src/UNITY_LOGO_512x512.png" alt="">
         </span>
-
         <span class="brand-text">
           <b>Team</b>
           <small>UNITY</small>
         </span>
       </a>
 
-      <!-- DESKTOP NAVIGATION -->
       <nav class="desktop-nav" aria-label="Main Navigation">
         <a href="#who">Who Are We</a>
         <a href="#works">Our Works</a>
@@ -43,7 +37,6 @@
         <a href="#contact">Contact Us</a>
       </nav>
 
-      <!-- PROFILE BUTTON -->
       <button
         class="profile-btn"
         id="indexProfileButton"
@@ -51,21 +44,10 @@
         aria-label="Login"
         onclick="window.location.href='dashboard.html'"
       >
-        <img
-          id="indexProfilePhoto"
-          class="index-profile-photo"
-          alt="Profile picture"
-          hidden
-        >
-
-        <i
-          id="indexDefaultProfileIcon"
-          class="fa fa-user-circle"
-          aria-hidden="true"
-        ></i>
+        <img id="indexProfilePhoto" class="index-profile-photo" alt="Profile picture" hidden>
+        <i id="indexDefaultProfileIcon" class="fa fa-user-circle" aria-hidden="true"></i>
       </button>
 
-      <!-- MOBILE MENU BUTTON -->
       <button
         class="menu-btn"
         id="menuBtn"
@@ -79,9 +61,7 @@
 
     </div>
 
-    <!-- MOBILE NAVIGATION -->
     <nav class="mobile-nav" id="mobileNav" aria-label="Mobile Navigation">
-
       <a href="#who">Who Are We</a>
       <a href="#works">Our Works</a>
       <a href="#projects">Projects</a>
@@ -89,45 +69,38 @@
       <a href="#contact">Contact Us</a>
       <a href="dashboard.html">Profile</a>
       <a href="profiles.html">Artist's</a>
-
     </nav>
-
   </header>
 
-  <!-- FLOATING BUTTON -->
-  <button class="top-float-btn" aria-label="Quick action">+</button>
+  <!-- TOGGLE BUTTON: switches between profile view and list view -->
+  <button
+    class="top-float-btn"
+    id="viewToggle"
+    type="button"
+    aria-pressed="false"
+    aria-label="Show list view"
+  >+</button>
 
-  <!-- MAIN CONTENT -->
   <main class="stage">
 
-    <div class="app">
+    <!-- ===== VIEW 1: PROFILE CAROUSEL ===== -->
+    <div id="carouselView" class="app">
 
-      <!-- ARTIST CAROUSEL -->
       <section class="carousel" aria-label="Team member profile">
 
-        <button class="nav-btn prev" id="prevBtn" aria-label="Previous artist">
-          &lt;
-        </button>
-
-        <button class="nav-btn next" id="nextBtn" aria-label="Next artist">
-          &gt;
-        </button>
+        <button class="nav-btn prev" id="prevBtn" aria-label="Previous artist">&lt;</button>
+        <button class="nav-btn next" id="nextBtn" aria-label="Next artist">&gt;</button>
 
         <article class="card">
-
           <div class="frame">
 
-            <div class="avatar" id="avatar">
-              img
-            </div>
+            <div class="avatar" id="avatar">img</div>
 
             <div class="field-head">
               <span class="label">Name</span>
             </div>
 
-            <div class="name-field" id="nameField">
-              Artist Name
-            </div>
+            <div class="name-field" id="nameField">Artist Name</div>
 
             <div class="label skills-label">
               Skills / Experience
@@ -139,122 +112,103 @@
                 aria-label="Experience colour information"
                 aria-expanded="false"
                 aria-controls="infoPanel"
-              >
-                i
-              </button>
+              >i</button>
 
-<!-- EXPERIENCE INFORMATION -->
-      <div class="info-row">
-
-        <div class="tip" id="infoPanel" hidden>
-
-          <h3>Artist Experience Levels</h3>
-
-          <div class="legend-item">
-            <span class="legend-dot beginner"></span>
-            <span>LV1 - Beginner</span>
-          </div>
-
-          <div class="legend-item">
-            <span class="legend-dot intermediate"></span>
-            <span>LV2 - Intermediate</span>
-          </div>
-
-          <div class="legend-item">
-            <span class="legend-dot intermediate-advanced"></span>
-            <span>LV3 - Advanced</span>
-          </div>
-
-          <div class="legend-item">
-            <span class="legend-dot advanced"></span>
-            <span>LV4 - Expert</span>
-          </div>
-
-          <div class="legend-item">
-            <span class="legend-dot master"></span>
-            <span>LV5 - Master</span>
-          </div>
-
-        </div>
-      </div>
+              <div class="info-row">
+                <div class="tip" id="infoPanel" hidden>
+                  <h3>Artist Experience Levels</h3>
+                  <div class="legend-item"><span class="legend-dot beginner"></span><span>LV1 - Beginner</span></div>
+                  <div class="legend-item"><span class="legend-dot intermediate"></span><span>LV2 - Intermediate</span></div>
+                  <div class="legend-item"><span class="legend-dot intermediate-advanced"></span><span>LV3 - Advanced</span></div>
+                  <div class="legend-item"><span class="legend-dot advanced"></span><span>LV4 - Expert</span></div>
+                  <div class="legend-item"><span class="legend-dot master"></span><span>LV5 - Master</span></div>
+                </div>
+              </div>
             </div>
 
-            <div class="skills-box" id="skills" aria-live="polite">
-            </div>
+            <div class="skills-box" id="skills" aria-live="polite"></div>
 
           </div>
-
         </article>
 
       </section>
 
-      
-      </div>
-
-      <!-- SEARCH AND FILTER PANEL -->
       <section class="panel" aria-label="Search and filter">
-
         <div class="search">
-
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="search"
-            aria-label="Search artists"
-            autocomplete="off"
-          >
-
+          <input type="search" id="searchInput" placeholder="search" aria-label="Search artists" autocomplete="off">
         </div>
 
-        <div class="filter-label">
-          Filter
-        </div>
+        <div class="filter-label">Filter</div>
 
         <div class="filters">
-
           <div class="select-wrap">
-
             <select id="roleFilter" aria-label="Filter by artform">
-
               <option value="">All Artforms</option>
               <option value="parai" selected>parai</option>
               <option value="nadaswaram">nadaswaram</option>
               <option value="thavil">thavil</option>
-
             </select>
-
           </div>
 
           <div class="select-wrap">
-
             <select id="expFilter" aria-label="Filter by experience">
-
               <option value="">Experience</option>
               <option value="lv1">LV1 - Beginner</option>
               <option value="lv2">LV2 - Intermediate</option>
               <option value="lv3">LV3 - Advanced</option>
               <option value="lv4">LV4 - Expert</option>
               <option value="lv5">LV5 - Master</option>
-
             </select>
-
           </div>
-
         </div>
-
       </section>
 
-      <!-- FUTURE CONTENT -->
-      <section class="bottom-info" id="bottomInfo">
-      </section>
+    </div>
+
+    <!-- ===== VIEW 2: LIST / COLUMN VIEW ===== -->
+    <section id="listView" class="list-view" aria-label="Artist list" hidden>
+
+      <div class="list-toolbar">
+        <input type="search" id="listSearch" placeholder="search" aria-label="Search artists" autocomplete="off">
+
+        <select id="listRole" aria-label="Filter by artform">
+          <option value="">All Artforms</option>
+          <option value="parai">parai</option>
+          <option value="nadaswaram">nadaswaram</option>
+          <option value="thavil">thavil</option>
+        </select>
+
+        <select id="listExp" aria-label="Filter by experience">
+          <option value="">All Experience</option>
+          <option value="lv1">LV1 - Beginner</option>
+          <option value="lv2">LV2 - Intermediate</option>
+          <option value="lv3">LV3 - Advanced</option>
+          <option value="lv4">LV4 - Expert</option>
+          <option value="lv5">LV5 - Master</option>
+        </select>
+      </div>
+
+      <p id="listCount" class="list-count"></p>
+
+      <div class="list-table">
+        <div class="list-head" aria-hidden="true">
+          <span>Photo</span>
+          <span>Name</span>
+          <span>Artform</span>
+          <span>Skills</span>
+          <span>Top Experience</span>
+        </div>
+        <div id="listBody"></div>
+      </div>
+
+    </section>
 
   </main>
 
-  <!-- LOAD ARTIST DATA FIRST -->
+  <!-- DATA FIRST, THEN BEHAVIOUR -->
   <script src="data/artist-data.js"></script>
-
-  <!-- LOAD WEBSITE FUNCTIONALITY SECOND -->
   <script src="scripts/profilesv2.js"></script>
+  <script src="scripts/list-view.js"></script>
 
 </body>
 </html>
