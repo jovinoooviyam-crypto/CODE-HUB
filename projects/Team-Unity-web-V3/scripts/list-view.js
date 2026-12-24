@@ -110,7 +110,7 @@
         <div class="cell cell-name" data-label="Name">
           <span class="row-name">${esc(member.name)}</span>
         </div>
-        <div class="cell cell-artform" data-label="Artform">
+        <div class="cell cell-artform" data-label="Major Artform">
           <span class="row-tag">${esc(member.role)}</span>
         </div>
         <div class="cell cell-skills" data-label="Skills">
