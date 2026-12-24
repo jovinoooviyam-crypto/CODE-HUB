@@ -1,8 +1,6 @@
-
 // =========================================================
 // TEAM UNITY
-// DYNAMIC PROJECT CARDS + PROJECT PHOTO GALLERY + IMAGE SLIDER
-// FULLY CORRECTED VERSION
+// DYNAMIC PROJECT CARDS + FILTER + PHOTO GALLERY + IMAGE SLIDER
 // =========================================================
 
 (() => {
@@ -65,23 +63,34 @@
 
     ];
 
+    // Optional nicer names for filter chips.
+    // Any tag not listed here is shown with its first letters capitalised.
+
+    const FILTER_LABELS = {
+        school: "School",
+        artform: "Art Form"
+    };
+
     // =====================================================
-    // FILTER PROJECT PHOTOS
+    // STATE
     // =====================================================
 
-    projects.forEach(project => {
+    let activeFilter = "all";
 
-        project.photos = projectDatas.filter(photo =>
-            photo.ID === project.id
-        );
+    let currentGalleryPhotos = [];
 
-    });
+    let currentSliderImages = [];
+    let currentSliderIndex = 0;
+    let currentSliderTitle = "";
 
     // =====================================================
     // DOM ELEMENTS
     // =====================================================
 
     let projectsGrid;
+    let filterBar;
+    let filterSummary;
+
     let projectGallery;
     let galleryGrid;
     let galleryTitle;
@@ -95,17 +104,7 @@
     let closeSlider;
 
     // =====================================================
-    // STATE
-    // =====================================================
-
-    let currentGalleryPhotos = [];
-
-    let currentSliderImages = [];
-    let currentSliderIndex = 0;
-    let currentSliderTitle = "";
-
-    // =====================================================
-    // HTML ESCAPING
+    // HELPERS
     // =====================================================
 
     function escapeHTML(value) {
@@ -119,6 +118,105 @@
                 '"': "&quot;",
                 "'": "&#039;"
             })[character]
+        );
+
+    }
+
+    function normalizeTag(tag) {
+
+        return String(tag ?? "")
+            .trim()
+            .toLowerCase();
+
+    }
+
+    // Returns the event's filter list, e.g. ["school", "artform"].
+    // Missing or invalid values become an empty list.
+
+    function getPhotoFilters(photo) {
+
+        if (!Array.isArray(photo.filter)) return [];
+
+        return photo.filter
+            .map(normalizeTag)
+            .filter(Boolean);
+
+    }
+
+    function labelFor(tag) {
+
+        if (FILTER_LABELS[tag]) {
+            return FILTER_LABELS[tag];
+        }
+
+        return tag
+            .replace(/[-_]+/g, " ")
+            .replace(/\b\w/g, character => character.toUpperCase());
+
+    }
+
+    // Every unique filter tag used in the data, sorted.
+
+    function getAllFilterTags() {
+
+        const tags = new Set();
+
+        projectDatas.forEach(photo => {
+
+            getPhotoFilters(photo).forEach(tag => tags.add(tag));
+
+        });
+
+        return [...tags].sort();
+
+    }
+
+    function isValidFilter(tag) {
+
+        return tag === "all" || getAllFilterTags().includes(tag);
+
+    }
+
+    function photoMatchesFilter(photo) {
+
+        if (activeFilter === "all") return true;
+
+        return getPhotoFilters(photo).includes(activeFilter);
+
+    }
+
+    // Events for one project, limited by the active filter.
+
+    function getProjectPhotos(projectId) {
+
+        return projectDatas.filter(photo =>
+            photo.ID === projectId &&
+            photoMatchesFilter(photo)
+        );
+
+    }
+
+    // Number of events with a given tag ("all" counts everything).
+
+    function countForFilter(tag) {
+
+        if (tag === "all") return projectDatas.length;
+
+        return projectDatas.filter(photo =>
+            getPhotoFilters(photo).includes(tag)
+        ).length;
+
+    }
+
+    // Projects to show: all of them with no filter,
+    // otherwise only projects that have matching events.
+
+    function getVisibleProjects() {
+
+        if (activeFilter === "all") return projects;
+
+        return projects.filter(project =>
+            getProjectPhotos(project.id).length > 0
         );
 
     }
@@ -141,6 +239,116 @@
     }
 
     // =====================================================
+    // FILTER BAR
+    // =====================================================
+
+    function renderFilterBar() {
+
+        if (!filterBar) return;
+
+        const tags = ["all", ...getAllFilterTags()];
+
+        filterBar.innerHTML = tags.map(tag => {
+
+            const isActive = tag === activeFilter;
+
+            const label = tag === "all"
+                ? "All"
+                : labelFor(tag);
+
+            return `
+                <button
+                    type="button"
+                    class="filter-chip${isActive ? " active" : ""}"
+                    data-filter="${escapeHTML(tag)}"
+                    aria-pressed="${isActive ? "true" : "false"}"
+                >
+                    ${escapeHTML(label)}
+                    <span class="filter-count">${countForFilter(tag)}</span>
+                </button>
+            `;
+
+        }).join("");
+
+    }
+
+    function updateFilterSummary() {
+
+        if (!filterSummary) return;
+
+        const total = activeFilter === "all"
+            ? projectDatas.length
+            : projectDatas.filter(photoMatchesFilter).length;
+
+        const noun = total === 1 ? "event" : "events";
+
+        filterSummary.textContent = activeFilter === "all"
+            ? `Showing all ${total} ${noun}`
+            : `Showing ${total} ${labelFor(activeFilter)} ${noun}`;
+
+    }
+
+    function setFilter(tag) {
+
+        if (!isValidFilter(tag)) {
+
+            console.error("Team Unity: Unknown filter:", tag);
+
+            return;
+
+        }
+
+        activeFilter = tag;
+
+        renderFilterBar();
+        createProjectCards();
+        updateFilterSummary();
+
+    }
+
+    function attachFilterEvents() {
+
+        if (!filterBar) return;
+
+        filterBar.addEventListener("click", event => {
+
+            const chip = event.target.closest("[data-filter]");
+
+            if (!chip) return;
+
+            setFilter(chip.dataset.filter);
+
+        });
+
+    }
+
+    // Reads ?filter=school from the URL (used by index.html links).
+
+    function applyFilterFromURL() {
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const tag = normalizeTag(params.get("filter"));
+
+        if (!tag) return;
+
+        if (isValidFilter(tag)) {
+
+            activeFilter = tag;
+
+        } else {
+
+            console.error(
+                "Team Unity: Filter in URL not found:",
+                tag
+            );
+
+        }
+
+    }
+
+    // =====================================================
     // CREATE PROJECT CARDS
     // =====================================================
 
@@ -158,7 +366,26 @@
 
         projectsGrid.innerHTML = "";
 
-        projects.forEach(project => {
+        const visible = getVisibleProjects();
+
+        if (visible.length === 0) {
+
+            projectsGrid.innerHTML = `
+                <div class="projects-empty">
+                    <p>No projects match this filter yet.</p>
+                </div>
+            `;
+
+            return;
+
+        }
+
+        visible.forEach(project => {
+
+            const eventCount =
+                getProjectPhotos(project.id).length;
+
+            const noun = eventCount === 1 ? "event" : "events";
 
             const card = document.createElement("article");
 
@@ -206,6 +433,10 @@
                         ${escapeHTML(project.description)}
                     </p>
 
+                    <p class="project-count">
+                        ${eventCount} ${noun}
+                    </p>
+
                     <button
                         type="button"
                         class="project-view-btn"
@@ -229,8 +460,7 @@
     }
 
     // =====================================================
-    // PROJECT CARD EVENTS
-    // EVENT DELEGATION
+    // PROJECT CARD EVENTS (EVENT DELEGATION)
     // =====================================================
 
     function attachProjectEvents() {
@@ -317,14 +547,17 @@
 
         }
 
-        // Use the supplied photo collection or project photos.
-        // This is important for URL-filtered event galleries.
+        // A supplied list (from ?projectSearch=) is used as is.
+        // Otherwise use this project's events, filtered by the active tag.
 
         currentGalleryPhotos = Array.isArray(photosToShow)
             ? photosToShow
-            : project.photos;
+            : getProjectPhotos(project.id);
 
-        galleryTitle.textContent = project.title;
+        galleryTitle.textContent =
+            activeFilter === "all"
+                ? project.title
+                : `${project.title} · ${labelFor(activeFilter)}`;
 
         renderGalleryPhotos(project);
 
@@ -354,7 +587,7 @@
                 <div class="gallery-empty">
 
                     <p>
-                        No photos available for this project yet.
+                        No photos available for this selection yet.
                     </p>
 
                 </div>
@@ -444,9 +677,6 @@
 
         if (!galleryGrid) return;
 
-        // Event delegation prevents duplicate listeners
-        // when the gallery is rendered multiple times.
-
         galleryGrid.addEventListener("click", event => {
 
             const wrapper = event.target.closest(
@@ -513,9 +743,6 @@
 
         if (!photo) return;
 
-        // Use the photo's slider collection when available.
-        // Otherwise, display its main image.
-
         const sliderImages =
             Array.isArray(photo.imageSlider) &&
             photo.imageSlider.length > 0
@@ -538,7 +765,7 @@
     }
 
     // =====================================================
-    // OPEN IMAGE SLIDER
+    // IMAGE SLIDER
     // =====================================================
 
     function openImageSlider(images, title) {
@@ -565,7 +792,6 @@
 
         currentSliderImages = images;
         currentSliderTitle = title || "Project Photos";
-
         currentSliderIndex = 0;
 
         updateSliderDisplay();
@@ -580,10 +806,6 @@
         updateBodyScroll();
 
     }
-
-    // =====================================================
-    // UPDATE SLIDER DISPLAY
-    // =====================================================
 
     function updateSliderDisplay() {
 
@@ -623,10 +845,6 @@
 
     }
 
-    // =====================================================
-    // PREVIOUS SLIDE
-    // =====================================================
-
     function previousSlide() {
 
         if (currentSliderIndex > 0) {
@@ -638,10 +856,6 @@
         }
 
     }
-
-    // =====================================================
-    // NEXT SLIDE
-    // =====================================================
 
     function nextSlide() {
 
@@ -658,10 +872,6 @@
 
     }
 
-    // =====================================================
-    // CLOSE IMAGE SLIDER
-    // =====================================================
-
     function closeImageSlider() {
 
         if (!imageSliderModal) return;
@@ -674,9 +884,7 @@
         );
 
         currentSliderIndex = 0;
-
         currentSliderImages = [];
-
         currentSliderTitle = "";
 
         if (sliderImage) {
@@ -696,8 +904,6 @@
     function closeProjectGallery() {
 
         if (!projectGallery) return;
-
-        // Close the slider first if it is open.
 
         if (
             imageSliderModal?.classList.contains("active")
@@ -719,10 +925,6 @@
         updateBodyScroll();
 
     }
-
-    // =====================================================
-    // GALLERY CLOSE EVENTS
-    // =====================================================
 
     function attachGalleryCloseEvents() {
 
@@ -753,10 +955,6 @@
         }
 
     }
-
-    // =====================================================
-    // SLIDER CONTROL EVENTS
-    // =====================================================
 
     function attachSliderEvents() {
 
@@ -822,8 +1020,6 @@
                 const galleryOpen =
                     projectGallery?.classList.contains("active");
 
-                // Escape closes the topmost open layer.
-
                 if (event.key === "Escape") {
 
                     if (sliderOpen) {
@@ -839,8 +1035,6 @@
                     return;
 
                 }
-
-                // Image slider navigation.
 
                 if (sliderOpen) {
 
@@ -886,8 +1080,7 @@
     }
 
     // =====================================================
-    // OPEN PROJECT FROM URL
-    // WORKS PAGE INTEGRATION
+    // OPEN EVENT FROM URL (WORKS PAGE INTEGRATION)
     // =====================================================
 
     function openProjectFromURL() {
@@ -899,13 +1092,6 @@
             params.get("projectSearch");
 
         if (!searchKey) return;
-
-        console.log(
-            "Team Unity: Requested event:",
-            searchKey
-        );
-
-        // Find the requested event.
 
         const event = projectDatas.find(
             photo => photo.mappingtag === searchKey
@@ -922,8 +1108,6 @@
 
         }
 
-        // Find its parent project.
-
         const project = projects.find(
             item => item.id === event.ID
         );
@@ -938,8 +1122,6 @@
             return;
 
         }
-
-        // Filter only photos belonging to the selected event.
 
         const eventPhotos = projectDatas.filter(
             photo =>
@@ -958,7 +1140,47 @@
 
         }
 
-        // Scroll to projects section.
+        const projectsSection =
+            document.querySelector("#projects");
+
+        if (projectsSection) {
+
+            projectsSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+        setTimeout(() => {
+
+            openProjectGallery(
+                project.id,
+                eventPhotos
+            );
+
+        }, 500);
+
+    }
+
+    // =====================================================
+    // OPEN PROJECT FROM ?project=... (kept for older links)
+    // =====================================================
+
+    function openProjectFromProjectParam() {
+
+        const params =
+            new URLSearchParams(window.location.search);
+
+        const projectId = params.get("project");
+
+        if (!projectId) return;
+
+        const project = projects.find(
+            item => item.id === projectId
+        );
+
+        if (!project) return;
 
         const projectsSection =
             document.querySelector("#projects");
@@ -972,14 +1194,9 @@
 
         }
 
-        // Open the exact filtered event gallery.
-
         setTimeout(() => {
 
-            openProjectGallery(
-                project.id,
-                eventPhotos
-            );
+            openProjectGallery(project.id);
 
         }, 500);
 
@@ -1061,7 +1278,6 @@
                         file.name || "Unnamed image";
 
                     item.appendChild(image);
-
                     item.appendChild(name);
 
                 } else {
@@ -1080,11 +1296,8 @@
                             document.createElement("a");
 
                         link.href = file.webViewLink;
-
                         link.target = "_blank";
-
                         link.rel = "noopener noreferrer";
-
                         link.textContent = "Open Document";
 
                         item.appendChild(link);
@@ -1116,6 +1329,12 @@
 
         projectsGrid =
             document.getElementById("projectsGrid");
+
+        filterBar =
+            document.getElementById("filterBar");
+
+        filterSummary =
+            document.getElementById("filterSummary");
 
         projectGallery =
             document.getElementById("projectGallery");
@@ -1157,16 +1376,19 @@
 
         initializeElements();
 
+        // Read ?filter= first so the chips and cards start in the right state.
+
+        applyFilterFromURL();
+
+        renderFilterBar();
         createProjectCards();
+        updateFilterSummary();
 
+        attachFilterEvents();
         attachProjectEvents();
-
         attachPhotoCardListeners();
-
         attachGalleryCloseEvents();
-
         attachSliderEvents();
-
         attachKeyboardEvents();
 
         updateCopyrightYear();
@@ -1174,16 +1396,13 @@
         loadDriveFiles();
 
         openProjectFromURL();
+        openProjectFromProjectParam();
 
         console.log(
             "Team Unity: Projects system initialized successfully."
         );
 
     }
-
-    // =====================================================
-    // START APPLICATION
-    // =====================================================
 
     if (document.readyState === "loading") {
 
