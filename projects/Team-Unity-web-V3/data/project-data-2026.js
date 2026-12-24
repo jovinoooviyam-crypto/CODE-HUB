@@ -160,6 +160,8 @@ in maintaining a clean and healthy environment.`,
 
     {
         ID: "awarness",
+                filter: ["school", "artform"],
+
         image: "/api/drive-image/10yXNKJwTDUl5YJBl-R6CVwgGPJL8RaZa",
         imageSlider: [
             "/api/drive-image/15X6-C4GhE05CziAVRbQkVMqhvMzbJHA5",
@@ -228,6 +230,7 @@ in maintaining a clean and healthy environment.`,
 
     {
         ID: "volunteering",
+                filter: ["school", "artform"],
         image: "/api/drive-image/1gL91q99G_Py0YWOWItR3qPo3LbJ_Xcnu",
         imageSlider: [
             "/api/drive-image/11YMj8ALorHigsTQ0MeIdP-wY73V9B8AW",

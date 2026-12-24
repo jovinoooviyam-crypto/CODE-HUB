@@ -2,7 +2,7 @@ window.projectDatas2025 = [
 
     {
         ID: "awarness",
-        filter: ["school", "artform", "Nature", "awarness"],
+        filter: ["school", "artform"],
         image: "/api/drive-image/10yXNKJwTDUl5YJBl-R6CVwgGPJL8RaZa",
         imageSlider: [
             "/api/drive-image/15X6-C4GhE05CziAVRbQkVMqhvMzbJHA5",
