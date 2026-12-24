@@ -1,177 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Team Unity | Artists</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="styles/profiles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Team Unity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/profilev2.css" />
 </head>
-
 <body>
 
-<header class="site-header">
-    <div class="header-container">
-
-        <a href="index.html" class="brand">
-            <img src="src/UNITY_LOGO_512x512.png" alt="Team Unity Logo">
-
-            <span>
-                <b>TEAM</b>
-                <strong>UNITY</strong>
-            </span>
-        </a>
-
-        <button class="menu-btn" aria-label="Open menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">UNITY</div>
+      <div class="brand-text">
+        <span class="small">TEAM</span>
+        <span class="big">UNITY</span>
+      </div>
     </div>
-</header>
 
-
-<main class="profiles-page">
-
-    <!-- ARTIST SLIDER -->
-
-    <section class="artist-section">
-
-        <button class="slider-arrow previous" aria-label="Previous artist">
-            &#10094;
-        </button>
-
-        <article class="artist-card">
-
-            <div class="artist-card-inner">
-
-                <!-- Artist Image -->
-
-                <div class="artist-avatar">
-                    <img src="" alt="Artist profile">
-                    <span>IMG</span>
-                </div>
-
-
-                <!-- Artist Name -->
-
-                <div class="artist-name-section">
-
-                    <label>Artist Name</label>
-
-                    <div class="artist-name">
-                        <!-- Artist name will appear here -->
-                    </div>
-
-                </div>
-
-
-                <!-- Skills -->
-
-                <div class="skills-section">
-
-                    <h2>Skills / Experience</h2>
-
-                    <div class="skills-panel">
-
-                        <div class="skills-grid">
-
-                            <div class="skill-pill">
-                                <span></span>
-                            </div>
-
-                            <div class="skill-pill">
-                                <span class="advanced"></span>
-                            </div>
-
-                            <div class="skill-pill">
-                                <span class="intermediate"></span>
-                            </div>
-
-                            <div class="skill-pill">
-                                <span class="master"></span>
-                            </div>
-
-                            <div class="skill-pill">
-                                <span class="between"></span>
-                            </div>
-
-                            <div class="skill-pill">
-                                <span></span>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-        <button class="slider-arrow next" aria-label="Next artist">
-            &#10095;
-        </button>
-
-    </section>
-
-
-    <!-- INFORMATION BUTTON -->
-
-    <button class="info-button" aria-label="Experience information">
-        i
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel">
+      <span></span><span></span><span></span>
     </button>
 
+    <nav class="menu-panel" id="menuPanel" aria-label="Main">
+      <a href="#">Home</a>
+      <a href="#">Team</a>
+      <a href="#">Skills</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
 
-    <!-- BOTTOM SEARCH PANEL -->
+  <main class="stage">
+    <div class="app">
 
-    <section class="search-panel">
+      <section class="carousel" aria-label="Team member profile">
+        <button class="nav-btn prev" id="prevBtn" aria-label="Previous member">&lt;</button>
+        <button class="nav-btn next" id="nextBtn" aria-label="Next member">&gt;</button>
 
-        <div class="search-input-wrapper">
-            <input
-                type="search"
-                placeholder="Search"
-                aria-label="Search artists">
-        </div>
+        <article class="card">
+          <div class="frame" id="frame">
+            <div class="avatar" id="avatar">img</div>
 
-        <div class="filter-section">
-
-            <label>Filter</label>
-
-            <div class="filter-controls">
-
-                <select aria-label="Filter by art form">
-                    <option value="">Parai</option>
-                    <option>Music</option>
-                    <option>Dance</option>
-                    <option>Painting</option>
-                    <option>Theatre</option>
-                </select>
-
-                <select aria-label="Filter by experience">
-                    <option value="">Experience</option>
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Between Intermediate and Advanced</option>
-                    <option>Advanced</option>
-                    <option>Master</option>
-                </select>
-
+            <div class="field-head">
+              <span class="label">Name</span>
+              <button class="flag" id="flagBtn" aria-label="Show results count" aria-expanded="false">!</button>
             </div>
+            <div class="name-field" id="nameField">Name</div>
 
+            <div class="label" style="padding: 0 4px; margin-top: 6px;">skills / Experience</div>
+            <div class="skills-box" id="skills" aria-live="polite"></div>
+          </div>
+        </article>
+      </section>
+
+      <div class="info-row">
+        <button class="info-btn" id="infoBtn" aria-label="How to use" aria-expanded="false">i</button>
+        <div class="tip" id="tip" hidden>Use the arrows or swipe the card to browse. Search and filter to narrow the list.</div>
+      </div>
+
+      <section class="panel" aria-label="Search and filter">
+        <div class="search">
+          <input type="search" id="searchInput" placeholder="search" aria-label="Search members by name" autocomplete="off" />
         </div>
 
-    </section>
+        <div class="filter-label">Filter</div>
+        <div class="filters">
+          <div class="select-wrap">
+            <select id="roleFilter" aria-label="Filter by role">
+              <option value="parai" selected>parai</option>
+              <option value="nadaswaram">nadaswaram</option>
+              <option value="thavil">thavil</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select id="expFilter" aria-label="Filter by experience">
+              <option value="">Experience</option>
+              <option value="0-1">0–1 years</option>
+              <option value="2-4">2–4 years</option>
+              <option value="5+">5+ years</option>
+            </select>
+          </div>
+        </div>
+      </section>
 
-</main>
+    </div>
+  </main>
 
+  <script src="scripts/profilesv2.js"></script>
 </body>
 </html>
