@@ -885,3 +885,22 @@ select:focus-visible {
     animation: none;
   }
 }
+
+
+.top-float-btn {
+  position: fixed;
+  top: 85px; /* Adjust based on your navbar height */
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
