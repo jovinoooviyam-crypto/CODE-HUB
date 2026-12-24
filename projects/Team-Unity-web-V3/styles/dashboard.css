@@ -954,3 +954,9 @@
         width: calc(100vw - 50px);
     }
 }
+
+.mobile-nav{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
