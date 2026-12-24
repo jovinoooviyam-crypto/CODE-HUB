@@ -1,8 +1,3 @@
-
-/* =========================================
-   TEAM UNITY - ARTIST PROFILE PAGE
-========================================= */
-
 :root {
     --blue: #3354A5;
     --blue-700: #24407f;
@@ -20,36 +15,30 @@
 
     --font-display: 'Space Grotesk', sans-serif;
     --font-body: 'Manrope', sans-serif;
-    --font-art: 'Rye', serif;
 
     --container: 1180px;
+    --radius: 14px;
     --ease: cubic-bezier(.4, 0, .2, 1);
 }
 
 
-/* =========================================
-   RESET
-========================================= */
+/* RESET */
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
+    min-height: 100%;
 }
 
 body {
-    width: 100%;
     min-height: 100vh;
-
+    font-family: var(--font-body);
     background: var(--blue-900);
     color: var(--ink);
-
-    font-family: var(--font-body);
-
     -webkit-font-smoothing: antialiased;
 }
 
@@ -63,31 +52,25 @@ button {
     cursor: pointer;
 }
 
-a {
-    text-decoration: none;
-    color: inherit;
+img {
+    max-width: 100%;
+    display: block;
 }
 
 
-/* =========================================
-   HEADER
-========================================= */
+/* HEADER */
 
 .site-header {
     width: 100%;
-    height: 101px;
-
+    height: 100px;
     background: #fff;
-
     position: relative;
-    z-index: 100;
+    z-index: 20;
 }
 
-.nav-wrap {
-    width: 100%;
+.header-container {
     max-width: var(--container);
     height: 100%;
-
     margin: auto;
     padding: 0 38px;
 
@@ -99,253 +82,180 @@ a {
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--blue-900);
 }
 
-.brand-logo {
+.brand img {
     width: 64px;
     height: 64px;
-
-    object-fit: cover;
-
     border-radius: 50%;
-    border: 2px solid var(--blue-900);
+    object-fit: contain;
 }
 
-.brand-text {
+.brand span {
     display: flex;
     flex-direction: column;
     line-height: 1.1;
 }
 
-.brand-text b {
+.brand b {
     font-size: 15px;
     font-weight: 800;
-    color: var(--blue-900);
 }
 
-.brand-text strong {
+.brand strong {
+    font-size: 22px;
+    color: var(--blue);
     font-family: var(--font-display);
-    font-size: 23px;
-    color: var(--blue);
 }
 
-
-/* DESKTOP NAVIGATION */
-
-.desktop-nav {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-}
-
-.desktop-nav a {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--blue-900);
-}
-
-.desktop-nav a:hover {
-    color: var(--blue);
-}
-
-
-/* MOBILE MENU */
-
-.mobile-menu {
-    display: none;
-    position: relative;
-}
-
-.mobile-menu summary {
+.menu-btn {
     width: 57px;
     height: 57px;
 
-    border: 1px solid #dedede;
+    background: white;
+    border: 1px solid var(--blue-100);
     border-radius: 14px;
 
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: 6px;
-
-    list-style: none;
-    cursor: pointer;
+    align-items: center;
+    gap: 5px;
 }
 
-.mobile-menu summary::-webkit-details-marker {
-    display: none;
-}
-
-.mobile-menu summary span {
-    width: 21px;
+.menu-btn span {
+    width: 20px;
     height: 2px;
     background: var(--blue-900);
 }
 
-.mobile-nav {
-    position: absolute;
-    top: 65px;
-    right: 0;
 
-    width: 190px;
+/* MAIN PAGE */
 
-    background: white;
-    border: 1px solid var(--blue-100);
-    border-radius: 12px;
+.profiles-page {
+    min-height: calc(100vh - 100px);
 
-    padding: 10px;
+    background:
+        linear-gradient(
+            145deg,
+            #1c315f 0%,
+            #16264c 50%,
+            #1c3266 100%
+        );
+
+    padding: 36px 20px 20px;
 
     display: flex;
     flex-direction: column;
-
-    box-shadow: 0 10px 30px #0002;
-}
-
-.mobile-nav a {
-    padding: 12px;
-    font-size: 14px;
-    font-weight: 700;
+    align-items: center;
 }
 
 
-/* =========================================
-   ARTIST BACKGROUND
-========================================= */
+/* ARTIST SECTION */
 
 .artist-section {
     width: 100%;
-    height: 731px;
-
-    background: linear-gradient(
-        115deg,
-        #172a58,
-        #1b3472,
-        #172a58
-    );
+    max-width: 500px;
 
     position: relative;
 
     display: flex;
+    align-items: center;
     justify-content: center;
-    align-items: flex-start;
-
-    padding-top: 36px;
 }
 
 
-/* =========================================
-   CAROUSEL
-========================================= */
-
-.artist-carousel {
-    width: 100%;
-    max-width: 520px;
-    height: 594px;
-
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-
-    position: relative;
-}
-
-
-/* =========================================
-   ARTIST CARD OUTER
-========================================= */
+/* ARTIST CARD */
 
 .artist-card {
-    width: 422px;
-    height: 594px;
+    width: 100%;
+    max-width: 425px;
 
     background: #fff;
 
-    padding: 7px;
+    border-radius: 34px;
 
-    border-radius: 28px;
+    padding: 10px;
 
-    position: relative;
-    z-index: 2;
+    border: 1px solid rgba(255,255,255,.8);
+
+    box-shadow: 0 10px 30px rgba(0,0,0,.12);
 }
 
-
-/* GOLD BORDER */
-
-.card-inner {
+.artist-card-inner {
     width: 100%;
-    height: 100%;
 
     border: 6px solid var(--yellow-600);
-    border-radius: 24px;
+    border-radius: 26px;
+
+    padding: 24px 12px 16px;
 
     background: var(--paper);
 
-    padding: 24px 8px 8px;
-
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 
-/* =========================================
-   ARTIST IMAGE
-========================================= */
+/* ARTIST AVATAR */
 
-.artist-image {
-    width: 269px;
-    height: 269px;
-
-    max-width: 78%;
-    aspect-ratio: 1 / 1;
-
-    flex-shrink: 0;
-
-    margin: 0 auto 7px;
+.artist-avatar {
+    width: min(65vw, 270px);
+    aspect-ratio: 1;
 
     border-radius: 50%;
 
     background: var(--blue-900);
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
     overflow: hidden;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 5px;
 }
 
-.artist-image span {
+.artist-avatar img {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.artist-avatar span {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-weight: 700;
     color: white;
-
-    font-family: var(--font-art);
-    font-size: 53px;
-
-    text-transform: lowercase;
+    z-index: 0;
 }
 
 
-/* =========================================
-   NAME
-========================================= */
+/* ARTIST NAME */
 
 .artist-name-section {
     width: 100%;
     margin-top: 0;
 }
 
-.artist-name-section h3,
-.skills-section h3 {
-    font-family: var(--font-art);
+.artist-name-section label {
+    display: block;
 
+    font-family: var(--font-display);
+    font-weight: 700;
     font-size: 17px;
-    font-weight: 400;
 
-    line-height: 1.3;
-
-    color: #000;
-
-    padding-left: 15px;
+    margin: 0 18px 3px;
 }
 
 .artist-name {
@@ -353,118 +263,103 @@ a {
     height: 44px;
 
     background: var(--blue-900);
+    border-radius: 30px;
 
-    border-radius: 25px;
+    color: white;
 
-    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: 700;
+    font-size: 15px;
 }
 
 
-/* =========================================
-   SKILLS
-========================================= */
+/* SKILLS SECTION */
 
 .skills-section {
+    width: 100%;
     margin-top: 0;
 }
 
-.skills-section h3 {
-    margin-bottom: 3px;
+.skills-section h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+
+    margin: 0 18px 4px;
+    color: #111;
 }
 
-.skills-box {
+.skills-panel {
     width: 100%;
-    height: 160px;
 
     background: var(--blue-900);
 
-    border-radius: 20px;
+    border-radius: 17px;
 
     padding: 15px;
 }
 
 .skills-grid {
-    width: 100%;
-
     display: grid;
-    grid-template-columns: repeat(2, 105px);
 
-    column-gap: 12px;
-    row-gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
 }
 
-.skill {
-    width: 105px;
-    height: 31px;
-
-    background: #fff;
+.skill-pill {
+    height: 38px;
 
     border-radius: 30px;
 
-    padding: 0 9px;
+    background: #fff;
 
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
+
+    padding: 0 10px;
 }
 
-.skill span {
-    display: block;
-}
-
-
-/* =========================================
-   EXPERIENCE COLOURS
-========================================= */
-
-.level {
-    display: inline-block;
-
+.skill-pill span {
     width: 12px;
     height: 12px;
 
     border-radius: 50%;
 
-    flex-shrink: 0;
+    background: #c9c9c9;
 }
 
-.beginner {
-    background: #d1d1d1;
+
+/* EXPERIENCE COLOURS */
+
+.skill-pill .beginner {
+    background: #bdbdbd;
 }
 
-.intermediate {
-    background: #4e9867;
+.skill-pill .intermediate {
+    background: #639474;
 }
 
-.between {
-    background: #3475e9;
+.skill-pill .between {
+    background: #3478e5;
 }
 
-.advanced {
+.skill-pill .advanced {
     background: #ed6262;
 }
 
-.master {
-    background: #e8d44b;
+.skill-pill .master {
+    background: #e6c84c;
 }
 
 
-/* =========================================
-   EMPTY BOTTOM INFORMATION
-========================================= */
+/* SLIDER ARROWS */
 
-.artist-extra {
-    width: 100%;
-    min-height: 0;
-    flex: 1;
-}
-
-
-/* =========================================
-   CAROUSEL ARROWS
-========================================= */
-
-.carousel-arrow {
+.slider-arrow {
     position: absolute;
 
     top: 50%;
@@ -476,434 +371,313 @@ a {
     border: none;
     border-radius: 50%;
 
-    background: rgba(120, 120, 120, .65);
+    background: rgba(255,255,255,.35);
 
     color: #000;
 
-    font-family: Arial, sans-serif;
-    font-size: 49px;
-    font-weight: 900;
+    font-size: 40px;
+    font-weight: 800;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
 
     z-index: 5;
-
-    transition: background .3s ease;
 }
 
-.carousel-arrow:hover {
-    background: rgba(180, 180, 180, .85);
+.slider-arrow.previous {
+    left: -28px;
 }
 
-.carousel-arrow.prev {
-    left: -25px;
-}
-
-.carousel-arrow.next {
-    right: -25px;
+.slider-arrow.next {
+    right: -28px;
 }
 
 
-/* =========================================
-   INFO BUTTON
-========================================= */
+/* INFORMATION BUTTON */
 
-.info-control {
-    position: absolute;
+.info-button {
+    width: 38px;
+    height: 38px;
 
-    right: 33px;
-    bottom: 12px;
-
-    z-index: 10;
-}
-
-.info-control summary {
-    width: 35px;
-    height: 35px;
-
-    background: white;
-    color: #000;
-
+    border: none;
     border-radius: 50%;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background: #fff;
+    color: #000;
 
     font-family: Georgia, serif;
-    font-size: 26px;
-    font-weight: bold;
+    font-size: 25px;
+    font-weight: 900;
+
     font-style: italic;
 
-    list-style: none;
-    cursor: pointer;
+    display: grid;
+    place-items: center;
 
-    box-shadow: 0 2px 5px #0002;
-}
+    align-self: flex-end;
 
-.info-control summary::-webkit-details-marker {
-    display: none;
-}
-
-
-/* INFO POPUP */
-
-.info-panel {
-    position: absolute;
-
-    right: 45px;
-    bottom: 0;
-
-    width: 255px;
-
-    padding: 18px;
-
-    background: white;
-
-    border: 2px solid var(--yellow-600);
-    border-radius: 15px;
-
-    box-shadow: 0 10px 30px #0003;
-}
-
-.info-panel h3 {
-    font-size: 16px;
-    margin-bottom: 12px;
-}
-
-.info-level {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    padding: 9px 0;
-
-    border-bottom: 1px solid var(--blue-100);
-
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.info-level:last-child {
-    border: none;
+    margin-top: 55px;
+    margin-right: max(0px, calc((100% - 470px) / 2));
 }
 
 
-/* =========================================
-   SEARCH PANEL
-========================================= */
+/* BOTTOM SEARCH PANEL */
 
-.search-section {
-    width: calc(100% - 36px);
-    max-width: 850px;
+.search-panel {
+    width: 100%;
+    max-width: 650px;
 
-    height: 191px;
+    margin-top: 14px;
 
-    margin: 0 auto 20px;
+    background: #fff;
 
-    background: white;
+    border-radius: 25px;
 
-    border-radius: 24px;
-
-    padding: 32px 9px 17px;
+    padding: 28px 18px 20px;
 }
 
 
 /* SEARCH INPUT */
 
-.search-box {
+.search-input-wrapper input {
     width: 100%;
-    height: 57px;
-}
-
-.search-box input {
-    width: 100%;
-    height: 100%;
+    height: 58px;
 
     border: none;
     outline: none;
 
     border-radius: 35px;
 
-    padding: 0 37px;
-
     background: var(--blue-900);
-    color: white;
 
-    font-family: var(--font-art);
-    font-size: 17px;
+    color: #fff;
 
-    letter-spacing: .02em;
+    padding: 0 30px;
+
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 700;
 }
 
-.search-box input::placeholder {
+.search-input-wrapper input::placeholder {
     color: white;
     opacity: 1;
 }
 
 
-/* FILTER TITLE */
+/* FILTERS */
 
-.search-section h4 {
-    font-family: var(--font-art);
-    font-size: 13px;
-    font-weight: 400;
-
-    margin: 7px 15px 7px;
-    color: #000;
+.filter-section {
+    margin-top: 7px;
 }
 
+.filter-section > label {
+    display: block;
 
-/* FILTER SELECT */
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
 
-.filter-row {
+    margin: 0 12px 2px;
+}
+
+.filter-controls {
     display: grid;
+
     grid-template-columns: 1fr 1fr;
-    gap: 19px;
+
+    gap: 18px;
 }
 
-.select-wrap {
+.filter-controls select {
     width: 100%;
-    height: 57px;
-
-    position: relative;
-}
-
-.select-wrap select {
-    width: 100%;
-    height: 100%;
-
-    appearance: none;
-    -webkit-appearance: none;
+    min-width: 0;
+    height: 58px;
 
     border: none;
     outline: none;
 
-    border-radius: 19px;
+    border-radius: 18px;
 
     background: var(--blue-900);
     color: white;
 
-    padding: 0 35px 0 20px;
+    padding: 0 18px;
 
-    font-family: var(--font-art);
-    font-size: 17px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
 
-    text-align: center;
-
-    cursor: pointer;
-}
-
-.select-arrow {
-    position: absolute;
-
-    right: 20px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: white;
-
-    font-family: var(--font-art);
-    font-size: 17px;
-
-    pointer-events: none;
+    appearance: auto;
 }
 
 
-/* =========================================
-   TABLET
-========================================= */
+/* RESPONSIVE TABLET */
 
-@media (min-width: 601px) {
+@media (min-width: 600px) {
 
-    .artist-section {
-        height: 780px;
-        padding-top: 45px;
+    .profiles-page {
+        padding-top: 55px;
+        padding-bottom: 45px;
     }
 
     .artist-card {
-        width: 422px;
-        height: 594px;
+        max-width: 425px;
     }
 
-    .search-section {
-        margin-top: 0;
+    .artist-card-inner {
+        padding: 28px 20px 22px;
+    }
+
+    .artist-avatar {
+        width: 250px;
+    }
+
+    .search-panel {
+        margin-top: 25px;
+        padding: 30px;
     }
 
 }
 
 
-/* =========================================
-   MOBILE
-========================================= */
+/* RESPONSIVE DESKTOP */
 
-@media (max-width: 600px) {
+@media (min-width: 900px) {
 
     .site-header {
-        height: 101px;
+        height: 82px;
     }
 
-    .nav-wrap {
-        padding: 0 38px;
-    }
+    .profiles-page {
+        min-height: calc(100vh - 82px);
 
-    .brand-logo {
-        width: 64px;
-        height: 64px;
-    }
+        display: grid;
 
-    .desktop-nav {
-        display: none;
-    }
+        grid-template-columns: minmax(420px, 1fr) minmax(320px, 480px);
 
-    .mobile-menu {
-        display: block;
+        align-items: center;
+        justify-content: center;
+
+        gap: 70px;
+
+        padding: 55px max(5vw, 30px);
     }
 
     .artist-section {
-        height: 731px;
-        padding-top: 36px;
-    }
-
-    .artist-carousel {
-        width: calc(100% - 36px);
-        max-width: 422px;
-        height: 594px;
+        max-width: 480px;
+        justify-self: center;
     }
 
     .artist-card {
-        width: 100%;
-        height: 594px;
+        max-width: 400px;
     }
 
-    .carousel-arrow {
-        width: 78px;
-        height: 78px;
-        font-size: 49px;
+    .artist-avatar {
+        width: 230px;
     }
 
-    .carousel-arrow.prev {
-        left: -50px;
+    .info-button {
+        position: fixed;
+
+        right: 28px;
+        top: 50%;
+
+        margin: 0;
     }
 
-    .carousel-arrow.next {
-        right: -50px;
-    }
-
-    .info-control {
-        right: 33px;
-        bottom: 12px;
-    }
-
-    .search-section {
-        width: calc(100% - 36px);
-        height: 191px;
-
-        padding: 32px 9px 17px;
-
-        margin: 0 auto 15px;
-    }
-
-    .filter-row {
-        gap: 19px;
+    .search-panel {
+        align-self: center;
+        max-width: 480px;
+        margin: 0;
     }
 
 }
 
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* SMALL MOBILE */
 
-@media (max-width: 420px) {
+@media (max-width: 380px) {
 
-    .nav-wrap {
+    .site-header {
+        height: 85px;
+    }
+
+    .header-container {
         padding: 0 20px;
     }
 
-    .artist-carousel {
-        width: calc(100% - 68px);
+    .brand img {
+        width: 54px;
+        height: 54px;
+    }
+
+    .profiles-page {
+        padding: 25px 17px 18px;
     }
 
     .artist-card {
-        height: auto;
-        min-height: 520px;
+        padding: 7px;
+        border-radius: 27px;
     }
 
-    .card-inner {
-        padding: 22px 7px 8px;
+    .artist-card-inner {
+        padding: 18px 9px 13px;
+        border-width: 5px;
     }
 
-    .artist-image {
-        width: 70%;
-        height: auto;
+    .artist-avatar {
+        width: min(65vw, 230px);
     }
 
-    .artist-image span {
-        font-size: 40px;
-    }
-
-    .skills-box {
-        height: auto;
-        min-height: 145px;
+    .skills-panel {
         padding: 12px;
     }
 
     .skills-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .skill {
-        width: 100%;
-        height: 30px;
-    }
-
-    .carousel-arrow {
-        width: 55px;
-        height: 70px;
-        font-size: 37px;
-    }
-
-    .carousel-arrow.prev {
-        left: -30px;
-    }
-
-    .carousel-arrow.next {
-        right: -30px;
-    }
-
-    .filter-row {
         gap: 9px;
     }
 
-    .select-wrap select {
-        font-size: 13px;
-        padding-left: 8px;
-        padding-right: 24px;
+    .skill-pill {
+        height: 33px;
     }
 
-    .select-arrow {
-        right: 10px;
-        font-size: 13px;
+    .slider-arrow {
+        width: 55px;
+        height: 70px;
+        font-size: 32px;
+    }
+
+    .slider-arrow.previous {
+        left: -23px;
+    }
+
+    .slider-arrow.next {
+        right: -23px;
+    }
+
+    .search-panel {
+        padding: 22px 12px 16px;
+    }
+
+    .filter-controls {
+        gap: 10px;
+    }
+
+    .filter-controls select {
+        font-size: 14px;
+        padding: 0 8px;
     }
 
 }
 
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+/* ACCESSIBILITY */
 
 button:focus-visible,
-a:focus-visible,
 input:focus-visible,
-select:focus-visible,
-summary:focus-visible {
-    outline: 3px solid var(--yellow-600);
+select:focus-visible {
+    outline: 3px solid var(--yellow);
     outline-offset: 3px;
 }
 
@@ -911,7 +685,8 @@ summary:focus-visible {
     *,
     *::before,
     *::after {
-        transition-duration: .01ms !important;
         scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
     }
 }
