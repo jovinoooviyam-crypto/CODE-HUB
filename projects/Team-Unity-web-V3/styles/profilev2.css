@@ -52,7 +52,10 @@ input {
 
 .site-header {
   position: relative;
-  z-index: 2001;
+  width: 100%;
+  z-index: 50;
+  background: #ffffff;
+  border-bottom: 3px solid #E6E196;
 }
 
 /* Navigation wrapper */
