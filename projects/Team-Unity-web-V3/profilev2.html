@@ -227,13 +227,30 @@
 
   <script src="scripts/profilesv2.js"></script>
 
-  <script>
-  const menuBtn = document.getElementById("menuBtn");
-  const mobileNav = document.getElementById("mobileNav");
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const mobileNav = document.getElementById("mobileNav");
 
-  menuBtn.addEventListener("click", () => {
-    mobileNav.classList.toggle("active");
-  });
+menuBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  mobileNav.classList.toggle("active");
+
+  menuBtn.setAttribute(
+    "aria-expanded",
+    mobileNav.classList.contains("active")
+  );
+});
+
+document.addEventListener("click", (event) => {
+  if (
+    !mobileNav.contains(event.target) &&
+    !menuBtn.contains(event.target)
+  ) {
+    mobileNav.classList.remove("active");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+});
 </script>
 
 </body>
