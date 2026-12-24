@@ -182,6 +182,7 @@ button { font-family: inherit; cursor: pointer; }
   top: 0;
   z-index: 50;
   background: rgba(255, 255, 255, 1);
+  border-bottom: 2px solid #E6E196;
   backdrop-filter: blur(12px); 
   -webkit-backdrop-filter: blur(12px);
 }
@@ -291,7 +292,6 @@ button { font-family: inherit; cursor: pointer; }
   gap: 0;
 
   background: #ffffff;
-  border-bottom: 2px solid #E6E196;
   border: 1.5px solid var(--yellow);
   border-radius: 16px;
 
