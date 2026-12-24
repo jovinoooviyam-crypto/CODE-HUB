@@ -863,16 +863,18 @@ select:focus-visible {
 /* KEEP FLOATING BUTTON ABOVE THE CAROUSEL */
 
 .top-float-btn {
-  position: fixed !important;
+  position: fixed;
   top: 85px;
   right: 18px;
-
-  z-index: 2147483647 !important;
-
-  transform: none !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto;
-
-  isolation: isolate;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 2147483647;
 }
