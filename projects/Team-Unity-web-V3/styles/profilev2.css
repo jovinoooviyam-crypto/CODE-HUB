@@ -42,6 +42,7 @@ button, select, input { font: inherit; }
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .logo {
@@ -50,8 +51,7 @@ button, select, input { font: inherit; }
   flex: 0 0 64px;
   border-radius: 50%;
   border: 3px solid var(--navy);
-  background:
-    radial-gradient(circle at 50% 40%, #f4e3a8 0%, #d7b35a 55%, #9b7a2c 100%);
+  background: radial-gradient(circle at 50% 40%, #f4e3a8 0%, #d7b35a 55%, #9b7a2c 100%);
   display: grid;
   place-items: center;
   font-family: var(--display);
@@ -79,6 +79,7 @@ button, select, input { font: inherit; }
 .menu-btn {
   width: 56px;
   height: 56px;
+  flex: 0 0 56px;
   border-radius: 12px;
   border: 2px solid #b9c7e6;
   background: var(--white);
@@ -97,11 +98,13 @@ button, select, input { font: inherit; }
   background: currentColor;
   border-radius: 2px;
 }
+
 .menu-btn:focus-visible,
 .search input:focus-visible,
 .select-wrap select:focus-visible,
 .info-btn:focus-visible,
 .nav-btn:focus-visible,
+.flag:focus-visible,
 .menu-panel a:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
@@ -132,8 +135,7 @@ button, select, input { font: inherit; }
 /* ---------- Stage ---------- */
 .stage {
   flex: 1;
-  background:
-    radial-gradient(circle at 50% 22%, #22377a 0%, var(--navy) 55%, var(--navy-deep) 100%);
+  background: radial-gradient(circle at 50% 22%, #22377a 0%, var(--navy) 55%, var(--navy-deep) 100%);
   padding: clamp(28px, 5vh, 40px) 0 24px;
   display: flex;
   flex-direction: column;
@@ -145,7 +147,6 @@ button, select, input { font: inherit; }
   max-width: 540px;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
 }
 
 /* ---------- Card carousel ---------- */
@@ -181,11 +182,24 @@ button, select, input { font: inherit; }
 .nav-btn.next { right: calc(-1 * var(--gutter) + 6px); }
 
 .card {
+  position: relative;
+  isolation: isolate;
   background: var(--white);
   border-radius: 26px;
   padding: 12px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   touch-action: pan-y;
+}
+
+/* Card behind, so the stack looks like a deck */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #dfe6f3;
+  border-radius: 26px;
+  transform: translate(8px, 8px) rotate(2deg);
+  z-index: -1;
 }
 
 .frame {
@@ -195,9 +209,7 @@ button, select, input { font: inherit; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: opacity 0.18s ease;
 }
-.frame.swap { opacity: 0; }
 
 .avatar {
   width: 64%;
@@ -231,6 +243,7 @@ button, select, input { font: inherit; }
   color: #000;
   letter-spacing: 0.2px;
 }
+.skills-label { padding: 0 4px; margin-top: 6px; }
 .flag {
   font-family: var(--display);
   font-size: 18px;
@@ -280,7 +293,7 @@ button, select, input { font: inherit; }
   color: var(--ink);
   min-width: 0;
 }
-.chip span.txt {
+.chip .txt {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -291,7 +304,27 @@ button, select, input { font: inherit; }
   border-radius: 50%;
   flex: 0 0 10px;
 }
-.chip.empty { background: var(--white); }
+
+/* ---------- Card shuffle animation ---------- */
+.card.shuffle-out-left  { animation: shuffleOutLeft 0.22s ease-in forwards; }
+.card.shuffle-out-right { animation: shuffleOutRight 0.22s ease-in forwards; }
+.card.shuffle-in-left   { animation: shuffleInLeft 0.34s ease-out both; }
+.card.shuffle-in-right  { animation: shuffleInRight 0.34s ease-out both; }
+
+@keyframes shuffleOutLeft {
+  to { transform: translateX(-80px) rotate(-8deg); opacity: 0; }
+}
+@keyframes shuffleOutRight {
+  to { transform: translateX(80px) rotate(8deg); opacity: 0; }
+}
+@keyframes shuffleInLeft {
+  from { transform: translateX(-80px) rotate(-8deg); opacity: 0; }
+  to   { transform: translateX(0) rotate(0); opacity: 1; }
+}
+@keyframes shuffleInRight {
+  from { transform: translateX(80px) rotate(8deg); opacity: 0; }
+  to   { transform: translateX(0) rotate(0); opacity: 1; }
+}
 
 /* ---------- Info ---------- */
 .info-row {
@@ -367,9 +400,7 @@ button, select, input { font: inherit; }
   gap: 20px;
 }
 
-.select-wrap {
-  position: relative;
-}
+.select-wrap { position: relative; min-width: 0; }
 .select-wrap select {
   width: 100%;
   height: 56px;
@@ -398,20 +429,29 @@ button, select, input { font: inherit; }
   pointer-events: none;
 }
 
-/* ---------- Small screens ---------- */
+/* ---------- Tablet and up ---------- */
+@media (min-width: 600px) {
+  .stage { padding-top: 48px; }
+  .card { padding: 14px; }
+  .panel { padding: 18px 22px 20px; }
+}
+
+/* ---------- Small phones ---------- */
 @media (max-width: 380px) {
   .topbar { height: 88px; }
   .logo { width: 54px; height: 54px; flex-basis: 54px; }
-  .menu-btn { width: 48px; height: 48px; }
+  .brand-text .small { font-size: 13px; }
+  .menu-btn { width: 48px; height: 48px; flex-basis: 48px; }
   .menu-panel { top: 88px; }
   .filters { gap: 12px; }
   .chip { font-size: 11px; padding: 0 9px; }
+  .skills-box { padding: 12px; gap: 10px; }
 }
 
-/* ---------- Large screens ---------- */
-@media (min-width: 768px) {
-  .stage { padding-top: 48px; }
-  .card { padding: 14px; }
+/* ---------- Very short screens: keep the page from being cramped ---------- */
+@media (max-height: 640px) and (max-width: 420px) {
+  .stage { padding-top: 16px; }
+  .topbar { height: 80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -419,4 +459,8 @@ button, select, input { font: inherit; }
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  .card.shuffle-out-left,
+  .card.shuffle-out-right,
+  .card.shuffle-in-left,
+  .card.shuffle-in-right { animation: none; }
 }
