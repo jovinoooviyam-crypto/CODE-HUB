@@ -253,6 +253,8 @@ input {
 
 .mobile-nav.active {
   display: flex;
+  flex-direction: column;
+
 }
 
 /* Navbar responsive */
