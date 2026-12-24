@@ -1,28 +1,63 @@
 
+/* =========================================================
+   TEAM UNITY — ARTIST PROFILE PAGE
+   Standalone Stylesheet: profilev2.css
+   Main Palette: Blue (#3354A5) + Yellow (#E6E196)
+   Experience Levels: Gray, Green, Blue, Red, Gold
+========================================================= */
+
+/* =========================================================
+   1. ROOT VARIABLES
+========================================================= */
+
 :root {
-  --navy: #18295f;
-  --navy-deep: #0f1c45;
-  --gold: #e8c35f;
-  --blue: #2f5fd1;
+  /* Main Theme */
+  --blue: #3354A5;
+  --blue-700: #24407f;
+  --blue-900: #16264c;
+  --blue-100: #dde4f3;
+  --blue-050: #f1f4fa;
+
+  --yellow: #E6E196;
+  --yellow-600: #c9c36f;
+  --yellow-800: #8f8a48;
+  --yellow-050: #faf9ee;
+
+  --ink: var(--blue-900);
+  --paper: #fdfdfa;
   --white: #ffffff;
-  --ink: #111111;
 
-  --beginner: #bdbdbd;
-  --intermediate: #43a047;
-  --intermediate-advanced: #2874e8;
-  --advanced: #e53935;
-  --master: #e8c35f;
+  /* Artist Experience Levels */
+  --lv1: #bdbdbd;
+  --lv2: #43a047;
+  --lv3: #3354A5;
+  --lv4: #e53935;
+  --lv5: #c9a227;
 
-  --display: "Russo One", Arial, sans-serif;
-  --body: "Poppins", Arial, sans-serif;
+  /* Fonts */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Manrope', sans-serif;
 
+  /* Layout */
+  --container: 1180px;
+  --radius: 14px;
   --gutter: clamp(16px, 5vw, 58px);
+
+  --ease: cubic-bezier(.4, 0, .2, 1);
 }
+
+/* =========================================================
+   2. GLOBAL RESET
+========================================================= */
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -31,152 +66,281 @@ body {
 }
 
 body {
-  font-family: var(--body);
+  font-family: var(--font-body);
   color: var(--ink);
-  background: var(--navy-deep);
+  background: var(--paper);
+
   display: flex;
   flex-direction: column;
+
   min-height: 100vh;
+
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 button,
-select,
-input {
+input,
+select {
   font: inherit;
 }
 
-/* HEADER */
+button {
+  cursor: pointer;
+}
 
-.topbar {
-  position: relative;
-  z-index: 5;
-  background: var(--white);
-  height: 100px;
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* =========================================================
+   3. HEADER
+========================================================= */
+
+.site-header {
+  position: fixed;
+  width: 100%;
+  top: 0;
+  left: 0;
+  z-index: 50;
+
+  background: rgba(255, 255, 255, 0.98);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow: 0 2px 12px rgba(22, 38, 76, 0.06);
+}
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.nav-wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(14px, 4vw, 24px);
+
+  height: 78px;
 }
+
+/* LOGO */
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+
   min-width: 0;
 }
 
-.logo {
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  border-radius: 50%;
-  border: 3px solid var(--navy);
+.brand-mark {
+  width: 50px;
+  height: 50px;
 
-  background: radial-gradient(
-    circle at 50% 40%,
-    #f4e3a8 0%,
-    #d7b35a 55%,
-    #9b7a2c 100%
-  );
+  border-radius: 10px;
+
+  background: transparent;
 
   display: grid;
   place-items: center;
 
-  font-family: var(--display);
-  font-size: 11px;
-  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  transform: translateY(-2px);
 }
 
 .brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
   line-height: 1;
+
+  transform: translateX(-5px);
 }
 
-.brand-text .small {
-  display: block;
-  font-weight: 600;
-  font-size: 15px;
-  color: #1d2a55;
+.brand-text b {
+  font-weight: 800;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: .02em;
+
+  color: var(--blue-900);
 }
 
-.brand-text .big {
-  display: block;
-  font-family: var(--display);
-  font-size: clamp(24px, 7vw, 30px);
+.brand-text small {
+  font-weight: 800;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.2rem;
+
   color: var(--blue);
+
+  letter-spacing: .02em;
   margin-top: 2px;
 }
 
-/* MENU */
+/* DESKTOP NAVIGATION */
 
-.menu-btn {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  border-radius: 12px;
-  border: 2px solid #b9c7e6;
-  background: var(--white);
-  cursor: pointer;
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desktop-nav a {
+  position: relative;
+
+  padding: 10px 16px;
+
+  border-radius: 999px;
+
+  font-size: .93rem;
+  font-weight: 600;
+
+  color: var(--blue-700);
+
+  transition:
+    color .3s var(--ease),
+    background .3s var(--ease);
+}
+
+.desktop-nav a:hover {
+  background: var(--blue-050);
+  color: var(--blue-900);
+}
+
+.desktop-nav a.active {
+  background: var(--blue);
+  color: var(--yellow-050);
+}
+
+/* PROFILE BUTTON */
+
+.profile-btn {
+  width: 42px;
+  height: 42px;
 
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+
+  padding: 0;
+
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+
+  overflow: hidden;
+
+  cursor: pointer;
+
+  background: var(--blue-100);
+  color: var(--blue);
+
+  flex-shrink: 0;
 }
 
-.menu-btn span {
-  width: 22px;
-  height: 2.5px;
-  background: var(--navy);
-  border-radius: 2px;
+.index-profile-photo {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  border-radius: 50%;
 }
 
-.menu-panel {
-  position: absolute;
-  top: 100px;
-  right: 20px;
+.profile-btn i {
+  font-size: 25px;
+}
 
-  background: var(--white);
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-
-  padding: 8px;
-  min-width: 180px;
+.profile-btn img[hidden],
+.profile-btn i[hidden] {
   display: none;
 }
 
-.menu-panel.open {
-  display: block;
+.fa-user-circle {
+  color: var(--blue);
 }
 
-.menu-panel a {
-  display: block;
-  padding: 12px 16px;
+/* MOBILE MENU BUTTON */
+
+.menu-btn {
+  display: none;
+
+  width: 44px;
+  height: 44px;
+
   border-radius: 10px;
+  border: 1.5px solid var(--blue-100);
 
-  color: var(--navy);
-  text-decoration: none;
+  background: transparent;
+
+  font-size: 1.5rem;
+  color: var(--blue-900);
+}
+
+/* MOBILE NAVIGATION */
+
+.mobile-nav {
+  display: none;
+
+  flex-direction: column;
+
+  padding: 10px 28px 20px;
+
+  border-top: 1px solid var(--blue-100);
+
+  background: var(--paper);
+}
+
+.mobile-nav a {
+  padding: 13px 4px;
+
   font-weight: 600;
+  color: var(--blue-700);
+
+  border-bottom: 1px solid var(--blue-050);
 }
 
-.menu-panel a:hover {
-  background: #e9eefb;
+.mobile-nav a:hover,
+.mobile-nav a.active {
+  color: var(--blue);
 }
 
-/* STAGE */
+.mobile-nav.active {
+  display: flex;
+}
+
+/* =========================================================
+   4. MAIN STAGE
+========================================================= */
 
 .stage {
   flex: 1;
 
-  background: radial-gradient(
-    circle at 50% 22%,
-    #22377a 0%,
-    var(--navy) 55%,
-    var(--navy-deep) 100%
+  width: 100%;
+
+  background: linear-gradient(
+    145deg,
+    var(--blue-050) 0%,
+    var(--blue-100) 45%,
+    var(--yellow-050) 100%
   );
 
-  padding: clamp(28px, 5vh, 40px) 0 24px;
+  padding: 108px 0 40px;
 
   display: flex;
   flex-direction: column;
@@ -191,44 +355,66 @@ input {
   flex-direction: column;
 }
 
-/* CAROUSEL */
+/* =========================================================
+   5. ARTIST CAROUSEL
+========================================================= */
 
 .carousel {
   position: relative;
+
   width: calc(100% - 2 * var(--gutter));
   max-width: 422px;
+
   margin: 0 auto;
 }
+
+/* PREVIOUS / NEXT BUTTONS */
 
 .nav-btn {
   position: absolute;
   top: 50%;
+
   transform: translateY(-50%);
 
-  width: clamp(44px, 15vw, 80px);
-  height: clamp(44px, 15vw, 80px);
+  width: clamp(44px, 15vw, 64px);
+  height: clamp(44px, 15vw, 64px);
 
   border-radius: 50%;
-  border: none;
-  background: rgba(70, 70, 70, 0.7);
+  border: 1.5px solid var(--blue-100);
 
-  color: #000;
-  font-family: var(--display);
-  font-size: clamp(28px, 8vw, 44px);
+  background: var(--blue);
+
+  color: var(--yellow-050);
+
+  font-family: var(--font-display);
+  font-size: clamp(25px, 7vw, 36px);
 
   cursor: pointer;
+
   display: grid;
   place-items: center;
+
   z-index: 2;
+
+  box-shadow: 0 5px 15px rgba(22, 38, 76, .18);
+
+  transition:
+    background .3s var(--ease),
+    color .3s var(--ease),
+    transform .3s var(--ease);
 }
 
 .nav-btn:hover {
-  background: rgba(90, 90, 90, 0.85);
+  background: var(--yellow);
+  color: var(--blue-900);
+
+  transform: translateY(-50%) scale(1.08);
 }
 
 .nav-btn:disabled {
-  opacity: 0.35;
+  opacity: .35;
   cursor: default;
+  transform: translateY(-50%);
 }
 
 .nav-btn.prev {
@@ -239,34 +425,45 @@ input {
   right: calc(-1 * var(--gutter) + 6px);
 }
 
-/* ARTIST CARD */
+/* =========================================================
+   6. ARTIST CARD
+========================================================= */
 
 .card {
   position: relative;
   isolation: isolate;
 
-  background: var(--white);
+  background: var(--paper);
+
+  border: 1px solid var(--blue-100);
   border-radius: 26px;
+
   padding: 12px;
 
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 35px rgba(22, 38, 76, .13);
 
   touch-action: pan-y;
 }
 
 .frame {
-  border: 6px solid var(--gold);
+  border: 5px solid var(--yellow);
   border-radius: 20px;
 
-  padding: clamp(18px, 4vw, 28px)
-           clamp(12px, 3.5vw, 16px) 18px;
+  padding:
+    clamp(18px, 4vw, 28px)
+    clamp(12px, 3.5vw, 16px)
+    18px;
 
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  background: var(--paper);
 }
 
-/* AVATAR */
+/* =========================================================
+   7. ARTIST AVATAR
+========================================================= */
 
 .avatar {
   width: 64%;
@@ -275,55 +472,63 @@ input {
   margin: 0 auto 14px;
 
   border-radius: 50%;
-  background: var(--navy);
-  color: var(--white);
 
-  font-family: var(--display);
+  background: var(--blue);
+  color: var(--yellow-050);
+
+  font-family: var(--font-display);
   font-size: clamp(36px, 11vw, 56px);
 
   display: grid;
   place-items: center;
 
   overflow: hidden;
+
+  border: 5px solid var(--yellow);
+
+  box-shadow: 0 6px 18px rgba(22, 38, 76, .15);
 }
 
 .avatar img {
   width: 100%;
   height: 100%;
+
   object-fit: cover;
+
   display: block;
 }
 
-/* NAME */
+/* =========================================================
+   8. ARTIST NAME
+========================================================= */
 
 .field-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+
   padding: 0 4px;
 }
 
 .label {
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: clamp(14px, 4vw, 17px);
-  color: #000;
-}
 
-.skills-label {
-  padding: 0 4px;
-  margin-top: 6px;
+  color: var(--blue-900);
+  font-weight: 700;
 }
 
 .name-field {
-  background: var(--navy);
-  color: var(--white);
+  background: var(--blue);
+  color: var(--yellow-050);
 
   border-radius: 22px;
+
   min-height: 44px;
 
   padding: 10px 20px;
 
-  font-weight: 600;
+  font-weight: 700;
   font-size: 15px;
 
   display: flex;
@@ -334,36 +539,61 @@ input {
   white-space: nowrap;
 }
 
-/* SKILLS */
+.skills-label {
+  padding: 0 4px;
+  margin-top: 10px;
+}
+
+/* =========================================================
+   9. ARTIST SKILLS / EXPERIENCE
+========================================================= */
 
 .skills-box {
-  background: var(--navy);
+  background: var(--blue-050);
+
+  border: 1px solid var(--blue-100);
+
   border-radius: 18px;
 
   padding: 16px;
 
   display: grid;
   grid-template-columns: 1fr 1fr;
+
   gap: 12px 14px;
 }
 
 .chip {
-  background: var(--white);
+  background: var(--paper);
+
+  border: 1px solid var(--blue-100);
   border-radius: 16px;
 
-  height: 30px;
-  padding: 0 12px;
+  min-height: 34px;
+
+  padding: 4px 12px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 8px;
 
   font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
+  font-weight: 700;
+
+  color: var(--blue-900);
 
   min-width: 0;
+
+  transition:
+    transform .25s var(--ease),
+    border-color .25s var(--ease);
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--yellow-600);
 }
 
 .chip .txt {
@@ -373,51 +603,72 @@ input {
 }
 
 .chip .dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 
   border-radius: 50%;
-  flex: 0 0 10px;
+
+  flex: 0 0 11px;
 }
 
-/* EXPERIENCE COLOURS */
+/* =========================================================
+   10. EXPERIENCE LEVEL COLOURS
+========================================================= */
 
-.beginner {
-  background-color: var(--beginner);
+/* LV1 — BEGINNER — GRAY */
+
+.beginner,
+.lv1 {
+  background-color: var(--lv1);
 }
 
-.intermediate {
-  background-color: var(--intermediate);
+/* LV2 — INTERMEDIATE — GREEN */
+
+.intermediate,
+.lv2 {
+  background-color: var(--lv2);
 }
 
-.intermediate-advanced {
-  background-color: var(--intermediate-advanced);
+/* LV3 — ADVANCED — BLUE */
+
+.intermediate-advanced,
+.lv3 {
+  background-color: var(--lv3);
 }
 
-.advanced {
-  background-color: var(--advanced);
+/* LV4 — EXPERT — RED */
+
+.advanced,
+.expert,
+.lv4 {
+  background-color: var(--lv4);
 }
 
-.master {
-  background-color: var(--master);
+/* LV5 — MASTER — GOLD */
+
+.master,
+.lv5 {
+  background-color: var(--lv5);
 }
 
-/* CARD ANIMATION */
+/* =========================================================
+   11. CARD ANIMATIONS
+========================================================= */
 
 .card.shuffle-out-left {
-  animation: shuffleOutLeft 0.22s ease-in forwards;
+  animation: shuffleOutLeft .22s ease-in forwards;
 }
 
 .card.shuffle-out-right {
-  animation: shuffleOutRight 0.22s ease-in forwards;
+  animation: shuffleOutRight .22s ease-in forwards;
 }
 
 .card.shuffle-in-left {
-  animation: shuffleInLeft 0.34s ease-out both;
+  animation: shuffleInLeft .34s ease-out both;
 }
 
 .card.shuffle-in-right {
-  animation: shuffleInRight 0.34s ease-out both;
+  animation: shuffleInRight .34s ease-out both;
 }
 
 @keyframes shuffleOutLeft {
@@ -458,7 +709,9 @@ input {
   }
 }
 
-/* RIGHT-SIDE INFO BUTTON */
+/* =========================================================
+   12. EXPERIENCE INFORMATION BUTTON
+========================================================= */
 
 .info-row {
   position: relative;
@@ -470,25 +723,39 @@ input {
 }
 
 .info-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
 
   border-radius: 50%;
-  border: none;
+  border: 1.5px solid var(--blue-100);
 
-  background: var(--white);
-  color: #000;
+  background: var(--yellow);
 
-  font-family: var(--display);
-  font-size: 17px;
+  color: var(--blue-900);
+
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
 
   cursor: pointer;
 
   display: grid;
   place-items: center;
+
+  transition:
+    background .3s var(--ease),
+    transform .3s var(--ease);
 }
 
-/* INFO POPUP */
+.info-btn:hover {
+  background: var(--blue);
+  color: var(--yellow-050);
+  transform: scale(1.08);
+}
+
+/* =========================================================
+   13. EXPERIENCE INFORMATION POPUP
+========================================================= */
 
 .tip {
   position: absolute;
@@ -498,15 +765,17 @@ input {
 
   z-index: 10;
 
-  width: min(260px, calc(100vw - 40px));
+  width: min(270px, calc(100vw - 40px));
 
-  background: var(--white);
-  color: var(--navy);
+  background: var(--paper);
+  color: var(--blue-900);
 
+  border: 1px solid var(--blue-100);
   border-radius: 14px;
-  padding: 16px;
 
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  padding: 18px;
+
+  box-shadow: 0 10px 30px rgba(22, 38, 76, .18);
 }
 
 .tip[hidden] {
@@ -514,74 +783,108 @@ input {
 }
 
 .tip h3 {
-  font-family: var(--display);
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+
+  color: var(--blue-900);
+
   margin-bottom: 14px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
+
   gap: 12px;
 
-  margin: 11px 0;
+  margin: 12px 0;
 
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+
+  color: var(--blue-700);
 }
 
 .legend-dot {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 
   border-radius: 50%;
+
   flex-shrink: 0;
 }
 
-/* SEARCH PANEL */
+/* =========================================================
+   14. SEARCH AND FILTER PANEL
+========================================================= */
 
 .panel {
-  background: var(--white);
+  background: var(--paper);
+
+  border: 1px solid var(--blue-100);
   border-radius: 22px;
 
-  padding: 14px 18px 16px;
+  padding: 16px 18px 18px;
+
   margin: 10px 14px 0;
+
+  box-shadow: 0 8px 24px rgba(22, 38, 76, .08);
 }
+
+/* SEARCH */
 
 .search input {
   width: 100%;
-  height: 56px;
+  height: 54px;
 
-  border: none;
+  border: 1px solid var(--blue-100);
   border-radius: 28px;
 
-  background: var(--navy);
-  color: var(--white);
+  background: var(--blue);
+  color: var(--yellow-050);
 
-  font-family: var(--display);
-  font-size: clamp(18px, 5.5vw, 22px);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 5vw, 21px);
 
-  padding: 0 28px;
+  padding: 0 24px;
+
+  outline: none;
+
+  transition:
+    border-color .3s var(--ease),
+    box-shadow .3s var(--ease);
 }
 
 .search input::placeholder {
-  color: var(--white);
-  opacity: 1;
+  color: var(--yellow-050);
+  opacity: .9;
 }
+
+.search input:focus {
+  border-color: var(--yellow-600);
+  box-shadow: 0 0 0 3px rgba(230, 225, 150, .35);
+}
+
+/* FILTER LABEL */
 
 .filter-label {
-  font-family: var(--display);
+  font-family: var(--font-display);
   font-size: 14px;
+  font-weight: 700;
 
-  color: #000;
+  color: var(--blue-900);
 
-  margin: 12px 0 6px 14px;
+  margin: 14px 0 8px 10px;
 }
+
+/* FILTER LAYOUT */
 
 .filters {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+
+  gap: 14px;
 }
 
 .select-wrap {
@@ -589,50 +892,70 @@ input {
   min-width: 0;
 }
 
+/* SELECT INPUT */
+
 .select-wrap select {
   width: 100%;
-  height: 56px;
+  height: 54px;
 
   appearance: none;
   -webkit-appearance: none;
 
-  border: none;
-  border-radius: 18px;
+  border: 1px solid var(--blue-100);
+  border-radius: 16px;
 
-  background: var(--navy);
-  color: var(--white);
+  background: var(--blue);
+  color: var(--yellow-050);
 
-  font-family: var(--display);
-  font-size: clamp(15px, 4.4vw, 19px);
+  font-family: var(--font-display);
+  font-size: clamp(13px, 4vw, 17px);
 
-  padding: 0 40px 0 clamp(18px, 6vw, 28px);
+  padding: 0 35px 0 16px;
 
   cursor: pointer;
+
   text-overflow: ellipsis;
+
+  transition:
+    background .3s var(--ease),
+    border-color .3s var(--ease);
+}
+
+.select-wrap select:hover {
+  background: var(--blue-700);
+  border-color: var(--yellow-600);
 }
 
 .select-wrap select option {
-  color: var(--ink);
-  font-family: var(--body);
+  background: var(--paper);
+  color: var(--blue-900);
+
+  font-family: var(--font-body);
 }
 
+/* CUSTOM DROPDOWN ARROW */
+
 .select-wrap::after {
-  content: "v";
+  content: "⌄";
 
   position: absolute;
-  right: 16px;
+
+  right: 13px;
   top: 50%;
 
-  transform: translateY(-50%);
+  transform: translateY(-55%);
 
-  color: var(--white);
-  font-family: var(--display);
-  font-size: 18px;
+  color: var(--yellow);
+
+  font-family: var(--font-display);
+  font-size: 20px;
 
   pointer-events: none;
 }
 
-/* EMPTY FUTURE CONTENT AREA */
+/* =========================================================
+   15. EMPTY FUTURE CONTENT AREA
+========================================================= */
 
 .bottom-info {
   min-height: 0;
@@ -640,20 +963,48 @@ input {
   padding: 0;
 }
 
-/* ACCESSIBILITY */
+/* =========================================================
+   16. ACCESSIBILITY
+========================================================= */
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--gold);
+select:focus-visible,
+a:focus-visible {
+  outline: 2.5px solid var(--blue);
   outline-offset: 3px;
 }
 
-/* TABLETS AND DESKTOP */
+/* =========================================================
+   17. TABLETS AND SMALL LAPTOPS
+========================================================= */
+
+@media (max-width: 860px) {
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .profile-btn {
+    display: none !important;
+  }
+
+  .menu-btn {
+    display: grid;
+    place-items: center;
+  }
+
+}
+
+/* =========================================================
+   18. TABLETS
+========================================================= */
 
 @media (min-width: 600px) {
+
   .stage {
-    padding-top: 48px;
+    padding-top: 112px;
+    padding-bottom: 48px;
   }
 
   .card {
@@ -661,72 +1012,132 @@ select:focus-visible {
   }
 
   .panel {
-    padding: 18px 22px 20px;
+    padding: 20px 22px;
   }
+
 }
 
-/* SMALL PHONES */
+/* =========================================================
+   19. SMALL PHONES
+========================================================= */
 
 @media (max-width: 380px) {
-  .topbar {
-    height: 88px;
+
+  .container {
+    padding: 0 16px;
   }
 
-  .logo {
-    width: 54px;
-    height: 54px;
-    flex-basis: 54px;
+  .nav-wrap {
+    height: 70px;
   }
 
-  .brand-text .small {
-    font-size: 13px;
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand-text b {
+    font-size: 11px;
+  }
+
+  .brand-text small {
+    font-size: 17px;
   }
 
   .menu-btn {
-    width: 48px;
-    height: 48px;
-    flex-basis: 48px;
+    width: 42px;
+    height: 42px;
   }
 
-  .menu-panel {
-    top: 88px;
+  .stage {
+    padding-top: 94px;
   }
 
   .filters {
-    gap: 12px;
+    gap: 9px;
   }
 
   .chip {
     font-size: 11px;
-    padding: 0 9px;
+    padding: 4px 9px;
   }
 
   .skills-box {
     padding: 12px;
     gap: 10px;
   }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .select-wrap select {
+    font-size: 12px;
+    padding-left: 10px;
+    padding-right: 25px;
+  }
+
+  .select-wrap::after {
+    right: 8px;
+  }
+
 }
 
-/* SHORT SCREENS */
+/* =========================================================
+   20. VERY SMALL SCREENS
+========================================================= */
+
+@media (max-width: 320px) {
+
+  .carousel {
+    width: calc(100% - 64px);
+  }
+
+  .nav-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 23px;
+  }
+
+  .skills-box {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =========================================================
+   21. SHORT SCREENS
+========================================================= */
 
 @media (max-height: 640px) and (max-width: 420px) {
+
   .stage {
-    padding-top: 16px;
+    padding-top: 86px;
   }
 
-  .topbar {
-    height: 80px;
+  .nav-wrap {
+    height: 68px;
   }
+
 }
 
-/* REDUCED MOTION */
+/* =========================================================
+   22. REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
-    transition: none !important;
     scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 
   .card.shuffle-out-left,
@@ -735,4 +1146,5 @@ select:focus-visible {
   .card.shuffle-in-right {
     animation: none;
   }
+
 }
