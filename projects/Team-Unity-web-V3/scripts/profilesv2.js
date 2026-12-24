@@ -27,8 +27,7 @@ const el = {
   exp: document.getElementById("expFilter"),
 
   menuBtn: document.getElementById("menuBtn"),
-  menuPanel: document.getElementById("menuPanel"),
-
+  menuPanel: document.getElementById("mobileNav"),
   infoBtn: document.getElementById("infoBtn"),
   infoPanel: document.getElementById("infoPanel")
 };
@@ -340,9 +339,11 @@ el.exp.addEventListener("change", updateFilters);
 
 // MENU
 
-el.menuBtn.addEventListener("click", () => {
+el.menuBtn.addEventListener("click", event => {
 
-  const open = el.menuPanel.classList.toggle("open");
+  event.stopPropagation();
+
+  const open = el.menuPanel.classList.toggle("active");
 
   el.menuBtn.setAttribute(
     "aria-expanded",
@@ -351,6 +352,7 @@ el.menuBtn.addEventListener("click", () => {
 
 });
 
+// Close menu when clicking outside
 
 document.addEventListener("click", event => {
 
@@ -359,7 +361,7 @@ document.addEventListener("click", event => {
     !el.menuBtn.contains(event.target)
   ) {
 
-    el.menuPanel.classList.remove("open");
+    el.menuPanel.classList.remove("active");
 
     el.menuBtn.setAttribute("aria-expanded", "false");
 
@@ -367,6 +369,19 @@ document.addEventListener("click", event => {
 
 });
 
+// Close menu after selecting a link
+
+el.menuPanel.querySelectorAll("a").forEach(link => {
+
+  link.addEventListener("click", () => {
+
+    el.menuPanel.classList.remove("active");
+
+    el.menuBtn.setAttribute("aria-expanded", "false");
+
+  });
+
+});
 
 // INFORMATION POPUP
 
